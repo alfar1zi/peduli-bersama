@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next and build output
+.next/
+out/
+build/
+dist/
+
+# environment (never commit real secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# tests and coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# editor and OS
+.DS_Store
+*.tsbuildinfo
+.idea/
+.vscode/*
+!.vscode/extensions.json
