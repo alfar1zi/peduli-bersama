@@ -1,0 +1,42 @@
+"use client";
+
+import useSWR from "swr";
+import { ActionButton } from "@/components/action-button";
+import { fetcher } from "@/lib/client/fetcher";
+
+interface Notification {
+  id: string;
+  type: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export default function NotificationsPage() {
+  const notifications = useSWR<{ items: Notification[]; unreadCount: number }>("/api/notifications", fetcher);
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-12">
+      <h1 className="text-2xl font-semibold">Notifikasi</h1>
+      {notifications.data ? (
+        <p className="mt-2 text-sm text-neutral-600">{notifications.data.unreadCount} belum dibaca</p>
+      ) : null}
+      <ul className="mt-8 flex flex-col gap-4">
+        {notifications.data?.items.map((item) => (
+          <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
+            <p className="text-sm font-medium">{item.type.replaceAll("_", " ")}</p>
+            <p className="mt-1 text-xs text-neutral-500">{item.createdAt}</p>
+            {!item.readAt ? (
+              <div className="mt-3 max-w-xs">
+                <ActionButton
+                  url={`/api/notifications/${item.id}/read`}
+                  label="Tandai dibaca"
+                  onDone={() => notifications.mutate()}
+                />
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
