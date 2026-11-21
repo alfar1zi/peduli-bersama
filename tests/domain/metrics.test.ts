@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  attachDropOffTimes,
   completedPerWeek,
   duplicateClaimsBlocked,
   fulfilledByMoreThanOneHelper,
@@ -31,6 +32,18 @@ describe("metrics", () => {
         now,
       ),
     ).toEqual({ under12h: 1, over12h: 2, over24h: 1 });
+  });
+
+  it("attaches drop-off times from claims", () => {
+    const result = attachDropOffTimes(
+      [row({ id: "a" }), row({ id: "b" })],
+      [
+        { requestId: "b", droppedOffAt: ago(3) },
+        { requestId: "b", droppedOffAt: ago(1) },
+      ],
+    );
+    expect(result[0].dropOffAt).toBeNull();
+    expect(result[1].dropOffAt).toEqual(ago(3));
   });
 
   it("computes the median handover time", () => {
