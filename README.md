@@ -8,7 +8,7 @@ Discreet mutual aid for a local community with a trusted coordinator. A member p
 
 | ID | Feature | Status | Note |
 | --- | --- | --- | --- |
-| F-01 | Community and membership | Partial | Schema, roles, and guards. Invite issuance UI is not built. |
+| F-01 | Community and membership | Implemented | Schema, roles, guards, and a coordinator invite form. |
 | F-02 | Phone OTP login | Implemented, simulated | Demo sender only. No real SMS. |
 | F-03 | Ask for help | Implemented | Request form and feed. |
 | F-04 | Help someone else and private tips | Implemented | Assisted request consent guard is enforced in the state machine. |
@@ -49,3 +49,13 @@ pnpm e2e
 ```
 
 CI runs migration, seed, unit tests, Postgres constraint tests, build, and browser checks on every push and pull request to `master`.
+
+## Deployment
+
+Deploy to Vercel with the Neon database URL and the platform environment variables listed in `.env.example`. Run `pnpm db:migrate` after each deployment that changes the schema. Schedule `POST /api/jobs/tick` with `Authorization: Bearer $JOBS_SECRET` on an hourly interval. Use `GET /api/health` for warm-up checks and uptime monitoring.
+
+Keep `DEMO_MODE=false` for any real pilot. Set it to `true` only for simulated demonstrations, which also shows the `DATA SIMULASI` banner.
+
+## Evidence gaps
+
+Interviews with elderly residents and people with disabilities are still outstanding. No pilot has run. No claim in this README depends on those results.
