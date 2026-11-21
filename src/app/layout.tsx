@@ -17,6 +17,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AccessibilityControls />
+          {process.env.DEMO_MODE === "true" ? (
+            <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">DATA SIMULASI</p>
+          ) : null}
           {children}
         </NextIntlClientProvider>
       </body>
