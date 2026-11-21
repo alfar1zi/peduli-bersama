@@ -18,6 +18,7 @@
     "secret-scan": "bash scripts/secret-scan.sh"
   },
   "dependencies": {
+    "@heroicons/react": "2.2.0",
     "@hookform/resolvers": "7.0.8",
     "@neondatabase/serverless": "1.2.1",
     "@radix-ui/react-checkbox": "1.4.1",
@@ -26,6 +27,7 @@
     "@radix-ui/react-radio-group": "1.5.1",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",
+    "motion": "14.14.0",
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "4.15.3",
