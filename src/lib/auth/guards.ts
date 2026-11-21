@@ -32,14 +32,19 @@ export async function requireUser() {
   };
 }
 
-export async function requireCoordinator(communityId: string) {
+export async function requireMember(communityId: string) {
   const context = await requireUser();
-  const allowed = context.memberships.some(
-    (membership) =>
-      membership.communityId === communityId &&
-      membership.role === "COORDINATOR" &&
-      membership.status === "ACTIVE",
+  const active = context.memberships.find(
+    (membership) => membership.communityId === communityId && membership.status === "ACTIVE",
   );
-  if (!allowed) throw new AuthError("Coordinator role required", 403);
+  if (!active) throw new AuthError("Community membership required", 403);
+  return { ...context, membership: active };
+}
+
+export async function requireCoordinator(communityId: string) {
+  const context = await requireMember(communityId);
+  if (context.membership.role !== "COORDINATOR") {
+    throw new AuthError("Coordinator role required", 403);
+  }
   return context;
 }

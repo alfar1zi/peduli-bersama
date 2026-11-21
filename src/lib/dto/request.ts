@@ -48,3 +48,23 @@ export function toMemberNeedCard(request: NeedCardSource, now = new Date()): Mem
     state: request.state,
   };
 }
+
+interface PublicCardSource {
+  category: string;
+  householdSize: number;
+  days: number;
+  fitTags: string[];
+  urgency: string;
+  handoverMode: string;
+}
+
+export function buildPublicCard(request: PublicCardSource) {
+  return {
+    category: request.category,
+    householdSize: request.householdSize,
+    days: request.days,
+    fitTags: [...request.fitTags],
+    urgency: request.urgency,
+    handoverMode: request.handoverMode,
+  };
+}
