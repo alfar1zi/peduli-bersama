@@ -1,5 +1,6 @@
 "use client";
 
+import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore, useState } from "react";
 
@@ -15,19 +16,13 @@ export default function VerifyPage() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    try {
-      const response = await fetch("/api/auth/otp/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ phone, code }),
-      });
-      if (!response.ok) throw new Error("VERIFY_FAILED");
-      router.push("/menunggu-persetujuan");
-    } catch {
-      setError("Kode salah atau sudah kedaluwarsa.");
-    } finally {
+    const result = await signIn("credentials", { phone, code, redirect: false });
+    if (result?.error) {
+      setError("Kode salah, kedaluwarsa, atau nomor tidak terdaftar.");
       setBusy(false);
+      return;
     }
+    router.push("/menunggu-persetujuan");
   }
 
   return (
