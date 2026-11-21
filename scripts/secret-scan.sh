@@ -4,7 +4,7 @@ set -euo pipefail
 
 patterns=(
   'DATABASE_URL=[[:space:]]*postgres(ql)?://[^$[:space:]]'
-  'SESSION_SECRET=[[:space:]]*[^$[:space:]]'
+  'AUTH_SECRET=[[:space:]]*[^$[:space:]]'
   'PHONE_ENC_KEY=[[:space:]]*[^$[:space:]]'
   'PHONE_HASH_PEPPER=[[:space:]]*[^$[:space:]]'
   'JOBS_SECRET=[[:space:]]*[^$[:space:]]'

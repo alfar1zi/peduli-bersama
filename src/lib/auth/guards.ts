@@ -1,4 +1,7 @@
-import { getSessionContext, type SessionContext } from "./session";
+import { eq } from "drizzle-orm";
+import { auth } from "@/auth";
+import { getDb } from "@/lib/db";
+import { memberships } from "@/lib/db/schema";
 
 export class AuthError extends Error {
   constructor(
@@ -9,13 +12,27 @@ export class AuthError extends Error {
   }
 }
 
-export async function requireUser(): Promise<SessionContext> {
-  const context = await getSessionContext();
-  if (!context) throw new AuthError("Authentication required", 401);
-  return context;
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user?.id) throw new AuthError("Authentication required", 401);
+
+  const db = getDb();
+  const userMemberships = await db
+    .select()
+    .from(memberships)
+    .where(eq(memberships.userId, session.user.id));
+
+  return {
+    user: {
+      id: session.user.id,
+      displayName: session.user.name ?? "Warga",
+      locale: session.user.locale,
+    },
+    memberships: userMemberships,
+  };
 }
 
-export async function requireCoordinator(communityId: string): Promise<SessionContext> {
+export async function requireCoordinator(communityId: string) {
   const context = await requireUser();
   const allowed = context.memberships.some(
     (membership) =>

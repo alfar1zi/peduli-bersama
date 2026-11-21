@@ -1,7 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isSameOrigin } from "@/lib/auth/csrf";
 import { hashPhone, normalizePhone } from "@/lib/auth/crypto";
 import { createOtp } from "@/lib/auth/otp";
 import { allow } from "@/lib/auth/rate-limit";
@@ -61,4 +60,16 @@ export async function POST(request: Request) {
     ...GENERIC,
     demoCode: process.env.DEMO_MODE === "true" ? otp.code : undefined,
   });
+}
+
+function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  const host = request.headers.get("host");
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }
