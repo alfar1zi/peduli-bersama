@@ -10,3 +10,25 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
 }
+
+:root[data-text-size="large"] {
+  font-size: 18px;
+}
+
+:root[data-contrast="high"] {
+  color-scheme: dark;
+}
+
+:root[data-contrast="high"] body {
+  background: #000;
+  color: #fff;
+}
+
+:root[data-contrast="high"] .bg-white {
+  background-color: #111827 !important;
+  color: #fff;
+}
+
+:root[data-contrast="high"] .border-neutral-200 {
+  border-color: #9ca3af !important;
+}

@@ -1,0 +1,14 @@
+{
+  "home": {
+    "title": "PeduliBersama",
+    "tagline": "Help each other, discreetly."
+  },
+  "settings": {
+    "language": "Language",
+    "textSize": "Text size",
+    "normal": "Normal",
+    "large": "Large",
+    "highContrast": "High contrast",
+    "open": "Display settings"
+  }
+}
