@@ -1,0 +1,14 @@
+{
+  "home": {
+    "title": "PeduliBersama",
+    "tagline": "Saling bantu, tanpa malu. Help each other, discreetly."
+  },
+  "settings": {
+    "language": "Bahasa",
+    "textSize": "Ukuran teks",
+    "normal": "Normal",
+    "large": "Besar",
+    "highContrast": "Kontras tinggi",
+    "open": "Pengaturan tampilan"
+  }
+}
