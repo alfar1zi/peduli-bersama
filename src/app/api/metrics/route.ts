@@ -9,6 +9,7 @@ import {
   duplicateClaimsBlocked,
   fulfilledByMoreThanOneHelper,
   medianHoursToHandover,
+  attachDropOffTimes,
   openRequestsByAge,
 } from "@/lib/domain/metrics";
 
@@ -23,21 +24,30 @@ export async function GET(request: Request) {
     const claimRows = await db.select().from(claims);
     const eventRows = await db.select().from(events).where(eq(events.communityId, communityId));
 
-    const requestMetrics = requestRows.map((row) => ({
-      id: row.id,
-      state: row.state,
-      submittedAt: row.submittedAt,
-      verifiedAt: row.verifiedAt,
-      closedAt: row.closedAt,
-      dropOffAt: null,
-    }));
+    const requestMetrics = attachDropOffTimes(
+      requestRows.map((row) => ({
+        id: row.id,
+        state: row.state,
+        submittedAt: row.submittedAt,
+        verifiedAt: row.verifiedAt,
+        closedAt: row.closedAt,
+        dropOffAt: null,
+      })),
+      claimRows.map((claim) => ({
+        requestId: claim.requestId,
+        droppedOffAt: claim.droppedOffAt,
+      })),
+    );
+    const communityRequestIds = new Set(requestRows.map((row) => row.id));
 
     return NextResponse.json({
       openByAge: openRequestsByAge(requestMetrics),
       medianHoursToHandover: medianHoursToHandover(requestMetrics),
       completedPerWeek: completedPerWeek(requestMetrics),
       duplicateClaimsBlocked: duplicateClaimsBlocked(eventRows),
-      fulfilledByMoreThanOneHelper: fulfilledByMoreThanOneHelper(claimRows),
+      fulfilledByMoreThanOneHelper: fulfilledByMoreThanOneHelper(
+        claimRows.filter((claim) => communityRequestIds.has(claim.requestId)),
+      ),
       synthetic: process.env.DEMO_MODE === "true",
     });
   } catch (error) {

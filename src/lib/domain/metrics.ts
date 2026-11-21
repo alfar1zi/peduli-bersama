@@ -14,6 +14,24 @@ export interface ClaimMetricRow {
   status: string;
 }
 
+export interface ClaimHandoverRow {
+  requestId: string;
+  droppedOffAt: Date | null;
+}
+
+export function attachDropOffTimes(
+  rows: RequestMetricRow[],
+  claims: ClaimHandoverRow[],
+): RequestMetricRow[] {
+  const byRequest = new Map<string, Date>();
+  for (const claim of claims) {
+    if (claim.droppedOffAt && !byRequest.has(claim.requestId)) {
+      byRequest.set(claim.requestId, claim.droppedOffAt);
+    }
+  }
+  return rows.map((row) => ({ ...row, dropOffAt: byRequest.get(row.id) ?? null }));
+}
+
 export function openRequestsByAge(rows: RequestMetricRow[], now = new Date()) {
   const open = rows.filter((row) => OPEN_STATES.includes(row.state));
   const hours = (row: RequestMetricRow) =>
