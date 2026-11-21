@@ -45,6 +45,7 @@ export async function POST(
         state: result.next,
         publicCard: buildPublicCard(row),
         verifiedAt: new Date(),
+        expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
       })
       .where(eq(requests.id, id));
 
