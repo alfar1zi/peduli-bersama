@@ -3,6 +3,7 @@
 import { HeartIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import useSWR from "swr";
+import { ActionButton } from "@/components/action-button";
 import { fetcher, type MeResponse, type MemberNeedCard } from "@/lib/client/fetcher";
 
 export default function NeedsPage() {
@@ -43,6 +44,15 @@ export default function NeedsPage() {
                   <p className="mt-2 text-sm font-semibold text-red-700">Mendesak</p>
                 ) : null}
                 <p className="mt-2 text-xs text-neutral-500">{card.fitTags.join(", ")}</p>
+                {card.state === "VERIFIED" ? (
+                  <div className="mt-4 max-w-xs">
+                    <ActionButton
+                      url={`/api/needs/${card.id}/claim`}
+                      label="Saya bisa bantu"
+                      onDone={() => feed.mutate()}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
           </li>
