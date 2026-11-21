@@ -16,9 +16,9 @@ patterns=(
 
 status=0
 for pattern in "${patterns[@]}"; do
-  if git grep -nE "$pattern" -- . ':(exclude).env.example' >/dev/null 2>&1; then
+  if git grep -nE "$pattern" -- . ':(exclude).env.example' ':(exclude)scripts/secret-scan.sh' >/dev/null 2>&1; then
     echo "Potential secret found for pattern: $pattern"
-    git grep -nE "$pattern" -- . ':(exclude).env.example' || true
+    git grep -nE "$pattern" -- . ':(exclude).env.example' ':(exclude)scripts/secret-scan.sh' || true
     status=1
   fi
 done
