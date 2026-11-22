@@ -3,8 +3,14 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
-function createDatabase(url: string) {
-  return drizzle(neon(url), { schema });
+export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+function isNeonHost(url: string): boolean {
+  try {
+    return new URL(url).hostname.endsWith(".neon.tech");
+  } catch {
+    return false;
+  }
 }
 
 export type Database = NeonHttpDatabase<typeof schema>;
