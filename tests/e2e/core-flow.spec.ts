@@ -46,7 +46,14 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
   await page.goto("/butuh");
   const need = page.getByRole("listitem").filter({ hasText: sizeText });
   await expect(need).toBeVisible();
+  const claimed = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/claim") &&
+      response.ok(),
+  );
   await need.getByRole("button", { name: "Saya bisa bantu" }).click();
+  await claimed;
   await page.goto("/bantuan-saya");
   const claim = page
     .getByRole("listitem")
