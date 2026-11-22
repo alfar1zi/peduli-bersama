@@ -10,6 +10,7 @@ interface MyClaim {
   requestId: string;
   category: string;
   expiresAt: string;
+  claimStatus: string;
   state: string;
 }
 
@@ -28,10 +29,12 @@ export default function MyHelpPage() {
           <li key={item.claimId} className="rounded-lg border border-neutral-200 bg-white p-5">
             <p className="font-semibold">{item.category.replaceAll("_", " ")}</p>
             <p className="mt-1 text-sm text-neutral-600">{c("status")}: {item.state}</p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <ActionButton url={`/api/claims/${item.claimId}/release`} label={a("release")} onDone={() => claims.mutate()} />
-              <ActionButton url={`/api/claims/${item.claimId}/dropped-off`} label={a("droppedOff")} onDone={() => claims.mutate()} />
-            </div>
+            {item.claimStatus === "ACTIVE" ? (
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <ActionButton url={`/api/claims/${item.claimId}/release`} label={a("release")} onDone={() => claims.mutate()} />
+                <ActionButton url={`/api/claims/${item.claimId}/dropped-off`} label={a("droppedOff")} onDone={() => claims.mutate()} />
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

@@ -42,7 +42,7 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
 
   await login(page, "081234567890");
   await page.goto("/permintaan-saya");
-  const own = page.getByRole("listitem").filter({ hasText: "COOKED_MEAL" });
+  const own = page.getByRole("listitem").filter({ hasText: "HANDED_OVER" });
   await expect(own).toBeVisible();
   await own.getByRole("link", { name: "Lihat detail" }).click();
   await expect(page.getByText("HANDED_OVER")).toBeVisible();

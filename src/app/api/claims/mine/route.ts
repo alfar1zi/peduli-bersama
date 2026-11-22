@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/guards";
 import { handleApiError } from "@/lib/api";
@@ -13,7 +13,12 @@ export async function GET() {
       .select({ claim: claims, request: requests })
       .from(claims)
       .innerJoin(requests, eq(claims.requestId, requests.id))
-      .where(and(eq(claims.helperUserId, context.user.id), eq(claims.status, "ACTIVE")))
+      .where(
+        and(
+          eq(claims.helperUserId, context.user.id),
+          inArray(claims.status, ["ACTIVE", "COMPLETED"]),
+        ),
+      )
       .orderBy(desc(claims.createdAt));
 
     return NextResponse.json({
@@ -22,6 +27,7 @@ export async function GET() {
         requestId: request.id,
         category: request.category,
         expiresAt: claim.expiresAt,
+        claimStatus: claim.status,
         state: request.state,
       })),
     });
