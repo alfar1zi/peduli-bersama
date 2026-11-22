@@ -2,8 +2,10 @@ import { and, eq } from "drizzle-orm";
 import type { Database } from "@/lib/db";
 import { memberships, notifications } from "@/lib/db/schema";
 
+type Writer = Pick<Database, "select" | "insert">;
+
 export async function notifyCoordinators(
-  db: Database,
+  db: Writer,
   communityId: string,
   type: string,
   payload: Record<string, unknown>,

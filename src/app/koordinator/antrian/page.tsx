@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { useState } from "react";
 import { ActionButton } from "@/components/action-button";
 import { Notice, PrimaryButton } from "@/components/ui";
+import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 
 interface QueueItem {
@@ -23,6 +24,7 @@ interface QueueItem {
 }
 
 export default function QueuePage() {
+  const labels = useNeedCardLabels();
   const t = useTranslations("pages.queue");
   const c = useTranslations("common");
   const a = useTranslations("actions");
@@ -75,7 +77,7 @@ export default function QueuePage() {
           <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
             <p className="font-semibold">{item.needer.privateLabel}</p>
             <p className="mt-1 text-sm text-neutral-600">
-              {item.category.replaceAll("_", " ")}, {t("peopleDays", { people: item.householdSize, days: item.days })}
+              {labels.categoryText(item.category)}, {t("peopleDays", { people: item.householdSize, days: item.days })}
             </p>
             {item.privateNote ? (
               <p className="mt-2 text-sm text-neutral-600">{t("note", { note: item.privateNote })}</p>

@@ -26,7 +26,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AppNav />
           <AccessibilityControls />
           {process.env.DEMO_MODE === "true" ? (
-            <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{t("demoData")}</p>
+            <aside aria-label={t("demoData")} className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
+              {t("demoData")}
+            </aside>
           ) : null}
           <div id="main">{children}</div>
         </NextIntlClientProvider>

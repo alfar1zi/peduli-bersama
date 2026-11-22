@@ -52,7 +52,7 @@ CI runs migration, seed, unit tests, Postgres constraint tests, build, and brows
 
 ## Deployment
 
-Deploy to Vercel with the Neon database URL and the platform environment variables listed in `.env.example`. Run `pnpm db:migrate` after each deployment that changes the schema. Schedule `POST /api/jobs/tick` with `Authorization: Bearer $JOBS_SECRET` on an hourly interval. Use `GET /api/health` for warm-up checks and uptime monitoring.
+Deploy to Vercel with the Neon database URL and the platform environment variables listed in `.env.example`. Any non-Neon `postgres://` URL uses the node-postgres driver, so local Postgres and Neon both work without code changes. Run `pnpm db:migrate` after each deployment that changes the schema. Schedule `POST /api/jobs/tick` with `Authorization: Bearer $JOBS_SECRET` on an hourly interval. Use `GET /api/health` for warm-up checks and uptime monitoring.
 
 Keep `DEMO_MODE=false` for any real pilot. Set it to `true` only for simulated demonstrations, which also shows the `DATA SIMULASI` banner.
 

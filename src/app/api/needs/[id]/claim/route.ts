@@ -43,11 +43,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
     try {
-      await db.insert(claims).values({
-        requestId: id,
-        helperUserId: context.user.id,
-        status: "ACTIVE",
-        expiresAt: new Date(Date.now() + CLAIM_HOURS * 60 * 60 * 1000),
+      await db.transaction(async (tx) => {
+        await tx.insert(claims).values({
+          requestId: id,
+          helperUserId: context.user.id,
+          status: "ACTIVE",
+          expiresAt: new Date(Date.now() + CLAIM_HOURS * 60 * 60 * 1000),
+        });
+        await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
+        await tx.insert(events).values({
+          communityId: row.communityId,
+          entityType: "REQUEST",
+          entityId: id,
+          type: "CLAIM_CREATED",
+          actorUserId: context.user.id,
+        });
+        await notifyCoordinators(tx, row.communityId, "SOMEONE_HELPING", { requestId: id });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -62,17 +73,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       }
       throw error;
     }
-
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "CLAIM_CREATED",
-      actorUserId: context.user.id,
-    });
-
-    await notifyCoordinators(db, row.communityId, "SOMEONE_HELPING", { requestId: id });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

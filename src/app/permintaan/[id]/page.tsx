@@ -90,13 +90,13 @@ export default function RequestDetailPage() {
       <p className="mt-2 text-sm text-neutral-600">{c("status")}: {detail.state}</p>
       <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
         <dt className="font-medium">{t("type")}</dt>
-        <dd>{detail.category.replaceAll("_", " ")}</dd>
+        <dd>{labels.categoryText(detail.category)}</dd>
         <dt className="font-medium">{l("householdSize")}</dt>
         <dd>{detail.householdSize}</dd>
         <dt className="font-medium">{l("days")}</dt>
         <dd>{detail.days}</dd>
         <dt className="font-medium">{t("handover")}</dt>
-        <dd>{detail.handoverMode.replaceAll("_", " ")}</dd>
+        <dd>{labels.handoverText(detail.handoverMode)}</dd>
         <dt className="font-medium">{t("fitTags")}</dt>
         <dd>{detail.fitTags.join(", ") || c("none")}</dd>
         <dt className="font-medium">{t("recipient")}</dt>

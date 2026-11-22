@@ -23,36 +23,37 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const decision = transition(row.state, "DROP_OFF", "MEMBER");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    const now = new Date();
-    await db
-      .update(claims)
-      .set({ status: "COMPLETED", droppedOffAt: now })
-      .where(eq(claims.id, id));
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
-
     const needer = (await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1))[0];
     const point = row.handoverPointId
       ? (await db.select().from(handoverPoints).where(eq(handoverPoints.id, row.handoverPointId)).limit(1))[0]
       : undefined;
     const payload = { requestId: row.id, point: point?.name ?? "Titik penyerahan", instructions: point?.instructions ?? "" };
 
-    if (row.handoverMode === "DOOR_DELIVERY") {
-      await notifyCoordinators(db, row.communityId, "ITEMS_WAITING_FOR_DELIVERY", payload);
-    } else if (needer?.userId) {
-      await db.insert(notifications).values({
-        userId: needer.userId,
+    const now = new Date();
+    await db.transaction(async (tx) => {
+      await tx
+        .update(claims)
+        .set({ status: "COMPLETED", droppedOffAt: now })
+        .where(eq(claims.id, id));
+      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
+      await tx.insert(events).values({
         communityId: row.communityId,
-        type: "ITEMS_WAITING",
-        payload,
+        entityType: "CLAIM",
+        entityId: id,
+        type: "CLAIM_DROPPED_OFF",
+        actorUserId: context.user.id,
       });
-    }
 
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "CLAIM",
-      entityId: id,
-      type: "CLAIM_DROPPED_OFF",
-      actorUserId: context.user.id,
+      if (row.handoverMode === "DOOR_DELIVERY") {
+        await notifyCoordinators(tx, row.communityId, "ITEMS_WAITING_FOR_DELIVERY", payload);
+      } else if (needer?.userId) {
+        await tx.insert(notifications).values({
+          userId: needer.userId,
+          communityId: row.communityId,
+          type: "ITEMS_WAITING",
+          payload,
+        });
+      }
     });
 
     return NextResponse.json({ ok: true, state: decision.next });

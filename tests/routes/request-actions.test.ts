@@ -61,7 +61,7 @@ function createDb() {
     return result;
   };
 
-  return {
+  const db = {
     select: () => ({ from: (table: unknown) => chain(table) }),
     insert: (table: unknown) => ({
       values: (values: Record<string, unknown>) => ({
@@ -90,6 +90,10 @@ function createDb() {
         },
       }),
     }),
+  };
+  return {
+    ...db,
+    transaction: async <T>(run: (tx: typeof db) => Promise<T>) => run(db),
   };
 }
 

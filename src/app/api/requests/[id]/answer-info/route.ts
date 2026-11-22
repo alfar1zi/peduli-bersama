@@ -28,16 +28,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const decision = transition(row.state, "ANSWER_INFO", "MEMBER");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "ANSWER_INFO",
-      actorUserId: context.user.id,
-      meta: { answer: parsed.data.answer },
+    await db.transaction(async (tx) => {
+      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
+      await tx.insert(events).values({
+        communityId: row.communityId,
+        entityType: "REQUEST",
+        entityId: id,
+        type: "ANSWER_INFO",
+        actorUserId: context.user.id,
+        meta: { answer: parsed.data.answer },
+      });
+      await notifyCoordinators(tx, row.communityId, "INFO_ANSWERED", { requestId: id });
     });
-    await notifyCoordinators(db, row.communityId, "INFO_ANSWERED", { requestId: id });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

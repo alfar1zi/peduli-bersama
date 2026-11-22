@@ -37,49 +37,52 @@ export async function POST(request: Request) {
 
     const db = getDb();
     const now = new Date();
-    const needer = (
-      await db
-        .insert(needers)
-        .values({
-          communityId: body.communityId,
-          userId: body.assisted ? null : context.user.id,
-          privateLabel: body.assisted ? (body.neederLabel ?? "Anggota keluarga") : "Diri sendiri",
-          contactVia: body.assisted ? "CAREGIVER" : "SELF",
-          caregiverUserId: body.assisted ? context.user.id : null,
-          consentStatus: body.assisted ? "RECORDED" : "NONE",
-          consentMethod: body.assisted ? (body.consentMethod ?? "CAREGIVER") : null,
-          consentAt: body.assisted ? now : null,
-        })
-        .returning({ id: needers.id })
-    )[0];
+    const created = await db.transaction(async (tx) => {
+      const needer = (
+        await tx
+          .insert(needers)
+          .values({
+            communityId: body.communityId,
+            userId: body.assisted ? null : context.user.id,
+            privateLabel: body.assisted ? (body.neederLabel ?? "Anggota keluarga") : "Diri sendiri",
+            contactVia: body.assisted ? "CAREGIVER" : "SELF",
+            caregiverUserId: body.assisted ? context.user.id : null,
+            consentStatus: body.assisted ? "RECORDED" : "NONE",
+            consentMethod: body.assisted ? (body.consentMethod ?? "CAREGIVER") : null,
+            consentAt: body.assisted ? now : null,
+          })
+          .returning({ id: needers.id })
+      )[0];
 
-    const created = (
-      await db
-        .insert(requests)
-        .values({
-          communityId: body.communityId,
-          neederId: needer.id,
-          createdByUserId: context.user.id,
-          category: body.category,
-          householdSize: body.householdSize,
-          days: body.days,
-          fitTags: body.fitTags,
-          urgency: body.urgency,
-          handoverMode: body.handoverMode,
-          handoverPointId: body.handoverPointId,
-          privateNote: body.privateNote,
-          state: "SUBMITTED",
-          submittedAt: now,
-        })
-        .returning({ id: requests.id })
-    )[0];
+      const request = (
+        await tx
+          .insert(requests)
+          .values({
+            communityId: body.communityId,
+            neederId: needer.id,
+            createdByUserId: context.user.id,
+            category: body.category,
+            householdSize: body.householdSize,
+            days: body.days,
+            fitTags: body.fitTags,
+            urgency: body.urgency,
+            handoverMode: body.handoverMode,
+            handoverPointId: body.handoverPointId,
+            privateNote: body.privateNote,
+            state: "SUBMITTED",
+            submittedAt: now,
+          })
+          .returning({ id: requests.id })
+      )[0];
 
-    await db.insert(events).values({
-      communityId: body.communityId,
-      entityType: "REQUEST",
-      entityId: created.id,
-      type: "REQUEST_CREATED",
-      actorUserId: context.user.id,
+      await tx.insert(events).values({
+        communityId: body.communityId,
+        entityType: "REQUEST",
+        entityId: request.id,
+        type: "REQUEST_CREATED",
+        actorUserId: context.user.id,
+      });
+      return request;
     });
 
     return NextResponse.json({ id: created.id, state: "SUBMITTED" }, { status: 201 });

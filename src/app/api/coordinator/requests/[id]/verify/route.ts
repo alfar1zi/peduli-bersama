@@ -39,32 +39,34 @@ export async function POST(
     });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });
 
-    await db
-      .update(requests)
-      .set({
-        state: result.next,
-        publicCard: buildPublicCard(row),
-        verifiedAt: new Date(),
-        expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
-      })
-      .where(eq(requests.id, id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(requests)
+        .set({
+          state: result.next,
+          publicCard: buildPublicCard(row),
+          verifiedAt: new Date(),
+          expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
+        })
+        .where(eq(requests.id, id));
 
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "REQUEST_VERIFIED",
-      actorUserId: context.user.id,
-    });
-
-    if (needer?.userId) {
-      await db.insert(notifications).values({
-        userId: needer.userId,
+      await tx.insert(events).values({
         communityId: row.communityId,
+        entityType: "REQUEST",
+        entityId: id,
         type: "REQUEST_VERIFIED",
-        payload: { requestId: id },
+        actorUserId: context.user.id,
       });
-    }
+
+      if (needer?.userId) {
+        await tx.insert(notifications).values({
+          userId: needer.userId,
+          communityId: row.communityId,
+          type: "REQUEST_VERIFIED",
+          payload: { requestId: id },
+        });
+      }
+    });
 
     return NextResponse.json({ ok: true, state: result.next });
   } catch (error) {

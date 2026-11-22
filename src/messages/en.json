@@ -100,7 +100,8 @@
       "privacy": "Only the coordinator sees who you are and your private note.",
       "assisted": "I am requesting for someone else",
       "consent": "Consent has been recorded",
-      "noCommunity": "Community is not available yet."
+      "noCommunity": "Community is not available yet.",
+      "failed": "Request could not be sent."
     },
     "needs": {
       "title": "Community needs",

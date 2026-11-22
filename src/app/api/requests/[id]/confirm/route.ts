@@ -24,17 +24,19 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const decision = transition(row.state, "CONFIRM_RECEIVED", isRequester ? "MEMBER" : "COORDINATOR");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    await db
-      .update(requests)
-      .set({ state: decision.next, closeOutcome: decision.closeOutcome, closedAt: new Date() })
-      .where(eq(requests.id, id));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "REQUEST_CLOSED",
-      actorUserId: context.user.id,
-      meta: { outcome: decision.closeOutcome },
+    await db.transaction(async (tx) => {
+      await tx
+        .update(requests)
+        .set({ state: decision.next, closeOutcome: decision.closeOutcome, closedAt: new Date() })
+        .where(eq(requests.id, id));
+      await tx.insert(events).values({
+        communityId: row.communityId,
+        entityType: "REQUEST",
+        entityId: id,
+        type: "REQUEST_CLOSED",
+        actorUserId: context.user.id,
+        meta: { outcome: decision.closeOutcome },
+      });
     });
 
     return NextResponse.json({ ok: true, state: decision.next });
