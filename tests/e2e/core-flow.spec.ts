@@ -61,7 +61,12 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
     .filter({ hasText: "CLAIMED" });
   await expect(claim).toBeVisible();
   await claim.getByRole("button", { name: "Sudah dititipkan" }).click();
-  await expect(claim.getByText("HANDED_OVER")).toBeVisible();
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Makanan siap saji" })
+      .filter({ hasText: "HANDED_OVER" }),
+  ).toBeVisible();
   await logout(page);
 
   await login(page, "081234567890");
