@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AccessibilityControls } from "@/components/accessibility-controls";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, messages, t] = await Promise.all([getLocale(), getMessages(), getTranslations("common")]);
   return (
     <html lang={locale}>
       <body>
@@ -21,12 +21,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
           >
-            Lewati navigasi
+            {t("skipNav")}
           </a>
           <AppNav />
           <AccessibilityControls />
           {process.env.DEMO_MODE === "true" ? (
-            <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">DATA SIMULASI</p>
+            <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{t("demoData")}</p>
           ) : null}
           <div id="main">{children}</div>
         </NextIntlClientProvider>

@@ -39,7 +39,7 @@ describe("member need card privacy", () => {
   it("serializes only the public card fields", () => {
     const card = toMemberNeedCard(raw, new Date("2026-11-22T10:20:00.000Z"));
     expect(Object.keys(card).sort()).toEqual([
-      "ageLabel", "category", "days", "fitTags", "handoverLabel",
+      "ageBucket", "ageValue", "category", "days", "fitTags", "handoverMode",
       "householdSize", "id", "state", "urgency",
     ]);
   });
@@ -49,7 +49,8 @@ describe("member need card privacy", () => {
     for (const value of forbiddenValues) expect(payload).not.toContain(value);
     for (const key of forbiddenKeys) expect(payload).not.toContain(key);
     expect(payload).not.toContain("07:14");
-    expect(payload).toContain("3 jam lalu");
+    expect(payload).toContain('"ageBucket":"HOURS"');
+    expect(payload).toContain('"ageValue":3');
   });
 
   it("does not alias the original tag array", () => {

@@ -1,4 +1,199 @@
 {
+  "common": {
+    "loading": "Memuat...",
+    "failedLoad": "Gagal memuat.",
+    "back": "Kembali",
+    "detail": "Lihat detail",
+    "status": "Status",
+    "none": "Tidak ada",
+    "skipNav": "Lewati navigasi",
+    "demoData": "DATA SIMULASI"
+  },
+  "nav": {
+    "main": "Navigasi utama",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "needs": "Kebutuhan",
+    "newRequest": "Ajukan bantuan",
+    "myRequests": "Permintaan saya",
+    "myHelp": "Bantuan saya",
+    "tips": "Tips",
+    "offers": "Penawaran",
+    "notifications": "Notifikasi",
+    "queue": "Antrean",
+    "metrics": "Metrik",
+    "residentTips": "Tips warga",
+    "invites": "Undangan"
+  },
+  "labels": {
+    "phone": "Nomor telepon",
+    "phoneTooShort": "Nomor telepon terlalu pendek",
+    "code": "Kode akses",
+    "codeRequired": "Kode harus enam digit",
+    "householdSize": "Jumlah orang",
+    "days": "Jumlah hari",
+    "quantity": "Jumlah",
+    "summary": "Apa yang bisa anda berikan",
+    "availableUntil": "Berlaku sampai",
+    "dropOffNote": "Catatan penyerahan",
+    "privateNote": "Catatan untuk koordinator (opsional)",
+    "answer": "Jawaban untuk koordinator",
+    "tipBody": "Apa yang anda lihat?",
+    "locationHint": "Petunjuk lokasi (opsional)",
+    "askQuestion": "Pertanyaan untuk peminta",
+    "askPlaceholder": "Tanya detail tambahan",
+    "category": "Jenis kebutuhan",
+    "fitTags": "Kebutuhan khusus",
+    "urgency": "Kedaluwarsa",
+    "handover": "Cara menerima",
+    "recipient": "Penerima",
+    "result": "Hasil",
+    "question": "Pertanyaan koordinator"
+  },
+  "actions": {
+    "sendCode": "Kirim kode",
+    "sendingCode": "Mengirim kode",
+    "verify": "Verifikasi",
+    "checking": "Memeriksa",
+    "submitRequest": "Kirim permintaan",
+    "claim": "Saya bisa bantu",
+    "release": "Lepaskan bantuan",
+    "droppedOff": "Sudah dititipkan",
+    "confirmReceived": "Sudah diterima",
+    "close": "Tutup permintaan",
+    "cancel": "Batalkan permintaan",
+    "cancelShort": "Batalkan",
+    "verifyShort": "Verifikasi",
+    "decline": "Tolak",
+    "ask": "Tanya",
+    "sendAnswer": "Kirim jawaban",
+    "sendTip": "Kirim laporan",
+    "addOffer": "Tambah penawaran",
+    "createInvite": "Buat undangan",
+    "markRead": "Tandai dibaca"
+  },
+  "categories": {
+    "STAPLE_FOOD": "Bahan pokok",
+    "COOKED_MEAL": "Makanan siap saji",
+    "BABY_OR_SPECIAL_FOOD": "Makanan bayi atau khusus"
+  },
+  "fitTags": {
+    "SOFT_FOOD": "Makanan lunak",
+    "NO_SPICY": "Tidak pedas",
+    "EASY_TO_OPEN": "Mudah dibuka"
+  },
+  "urgency": {
+    "NORMAL": "Biasa",
+    "URGENT": "Mendesak hari ini"
+  },
+  "handover": {
+    "PICKUP_POINT": "Ambil di titik penyerahan",
+    "DOOR_DELIVERY": "Diantar koordinator"
+  },
+  "pages": {
+    "helpMine": {
+      "title": "Bantuan saya",
+      "failed": "Gagal memuat."
+    },
+    "newRequest": {
+      "title": "Ajukan bantuan",
+      "privacy": "Hanya koordinator yang melihat siapa anda dan catatan pribadi anda.",
+      "assisted": "Saya mengajukan untuk orang lain",
+      "consent": "Persetujuan sudah tercatat",
+      "noCommunity": "Komunitas belum tersedia."
+    },
+    "needs": {
+      "title": "Kebutuhan di komunitas",
+      "failed": "Gagal memuat daftar.",
+      "empty": "Belum ada kebutuhan yang ditampilkan.",
+      "peopleDays": "{people} orang, {days} hari, {age}",
+      "urgent": "Mendesak"
+    },
+    "queue": {
+      "title": "Antrean koordinator",
+      "failed": "Gagal memuat antrean.",
+      "failedAction": "Tindakan gagal.",
+      "failedQuestion": "Pertanyaan gagal dikirim.",
+      "declineReason": "Tidak memenuhi kriteria",
+      "note": "Catatan: {note}",
+      "question": "Pertanyaan: {question}",
+      "peopleDays": "{people} orang, {days} hari"
+    },
+    "metrics": {
+      "title": "Ringkasan komunitas",
+      "demo": "DATA DEMO",
+      "under12h": "Terbuka di bawah 12 jam",
+      "over24h": "Terbuka lebih dari 24 jam",
+      "median": "Median ke penyerahan",
+      "hours": "{hours} jam",
+      "noData": "belum ada",
+      "blocked": "Klaim ganda dicegah",
+      "multiHelper": "Selesai oleh lebih dari satu helper"
+    },
+    "coordinatorTips": {
+      "title": "Laporan masuk"
+    },
+    "invites": {
+      "title": "Undang anggota",
+      "privacy": "Nomor telepon disimpan sebagai hash. Tidak ada SMS yang dikirim.",
+      "done": "Undangan dibuat.",
+      "failed": "Undangan gagal dibuat."
+    },
+    "login": {
+      "title": "Masuk ke PeduliBersama",
+      "help": "Masukkan nomor telepon yang terdaftar di komunitas anda.",
+      "failed": "Nomor belum terdaftar atau terlalu banyak percobaan.",
+      "demo": "Mode demo: kode tidak dikirim lewat SMS."
+    },
+    "verify": {
+      "title": "Masukkan kode",
+      "help": "Kode enam digit untuk {phone}.",
+      "demo": "Kode demo:",
+      "failed": "Kode salah, kedaluwarsa, atau nomor tidak terdaftar."
+    },
+    "pending": {
+      "title": "Keanggotaan aktif",
+      "body": "Nomor anda sudah terverifikasi. Koordinator komunitas dapat melihat identitas anda. Warga lain hanya melihat pertanyaan dan penawaran bantuan.",
+      "home": "Kembali ke beranda"
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "unread": "{count} belum dibaca"
+    },
+    "offers": {
+      "title": "Penawaran bantuan"
+    },
+    "myRequests": {
+      "title": "Permintaan saya",
+      "empty": "Belum ada permintaan.",
+      "statusLine": "{label}, status {state}"
+    },
+    "detail": {
+      "title": "Detail permintaan",
+      "communityTitle": "Kebutuhan komunitas",
+      "failed": "Gagal memuat.",
+      "answerFailed": "Jawaban gagal dikirim.",
+      "type": "Jenis",
+      "recipient": "Penerima",
+      "self": "Diri sendiri",
+      "privateNote": "Catatan pribadi",
+      "fitTags": "Kebutuhan khusus",
+      "handover": "Penerimaan",
+      "peopleDays": "{people} orang, {days} hari, {age}"
+    },
+    "tips": {
+      "title": "Laporan privat",
+      "privacy": "Hanya koordinator yang melihat laporan ini. Tidak ada kartu umum yang dibuat.",
+      "done": "Laporan terkirim.",
+      "failed": "Gagal mengirim.",
+      "tooShort": "Tulis sesuatu"
+    }
+  },
+  "age": {
+    "justNow": "baru saja",
+    "hoursAgo": "{count} jam lalu",
+    "daysAgo": "{count} hari lalu"
+  },
   "home": {
     "title": "PeduliBersama",
     "tagline": "Saling bantu, tanpa malu. Help each other, discreetly."

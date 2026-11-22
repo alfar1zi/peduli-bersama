@@ -1,5 +1,7 @@
 import type { RequestState } from "@/lib/domain/requestMachine";
 
+export type AgeBucket = "JUST_NOW" | "HOURS" | "DAYS";
+
 export interface MemberNeedCard {
   id: string;
   category: string;
@@ -7,8 +9,9 @@ export interface MemberNeedCard {
   days: number;
   fitTags: string[];
   urgency: string;
-  ageLabel: string;
-  handoverLabel: string;
+  ageBucket: AgeBucket;
+  ageValue: number;
+  handoverMode: string;
   state: RequestState;
 }
 
@@ -24,15 +27,16 @@ interface NeedCardSource {
   submittedAt: Date;
 }
 
-export function coarseAge(submittedAt: Date, now = new Date()): string {
+export function coarseAge(submittedAt: Date, now = new Date()): { bucket: AgeBucket; value: number } {
   const minutes = Math.max(0, Math.floor((now.getTime() - submittedAt.getTime()) / 60_000));
-  if (minutes < 60) return "baru saja";
+  if (minutes < 60) return { bucket: "JUST_NOW", value: 0 };
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} jam lalu`;
-  return `${Math.floor(hours / 24)} hari lalu`;
+  if (hours < 24) return { bucket: "HOURS", value: hours };
+  return { bucket: "DAYS", value: Math.floor(hours / 24) };
 }
 
 export function toMemberNeedCard(request: NeedCardSource, now = new Date()): MemberNeedCard {
+  const age = coarseAge(request.submittedAt, now);
   return {
     id: request.id,
     category: request.category,
@@ -40,11 +44,9 @@ export function toMemberNeedCard(request: NeedCardSource, now = new Date()): Mem
     days: request.days,
     fitTags: [...request.fitTags],
     urgency: request.urgency,
-    ageLabel: coarseAge(request.submittedAt, now),
-    handoverLabel:
-      request.handoverMode === "DOOR_DELIVERY"
-        ? "Diantar koordinator"
-        : "Ambil di titik penyerahan",
+    ageBucket: age.bucket,
+    ageValue: age.value,
+    handoverMode: request.handoverMode,
     state: request.state,
   };
 }
