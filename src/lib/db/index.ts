@@ -1,13 +1,13 @@
 import "dotenv/config";
 import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
 function createDatabase(url: string) {
   return drizzle(neon(url), { schema });
 }
 
-type Database = ReturnType<typeof createDatabase>;
+export type Database = NeonHttpDatabase<typeof schema>;
 
 let cached: Database | undefined;
 

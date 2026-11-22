@@ -1,11 +1,11 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashPhone, normalizePhone } from "@/lib/auth/crypto";
+import { canRequestOtp, loadLoginContext } from "@/lib/auth/login";
 import { createOtp } from "@/lib/auth/otp";
 import { allow } from "@/lib/auth/rate-limit";
 import { getDb } from "@/lib/db";
-import { invites, otpCodes } from "@/lib/db/schema";
+import { otpCodes } from "@/lib/db/schema";
 import { getOtpSender } from "@/lib/otp/sender";
 
 const schema = z.object({
@@ -31,21 +31,9 @@ export async function POST(request: Request) {
   }
 
   const db = getDb();
-  const invite = (
-    await db
-      .select()
-      .from(invites)
-      .where(
-        and(
-          eq(invites.phoneHash, phoneHash),
-          isNull(invites.usedAt),
-          gt(invites.expiresAt, new Date()),
-        ),
-      )
-      .limit(1)
-  )[0];
+  const context = await loadLoginContext(db, phoneHash);
 
-  if (!invite) return NextResponse.json(GENERIC);
+  if (!canRequestOtp(context)) return NextResponse.json(GENERIC);
 
   const otp = createOtp(phoneHash);
   await db.insert(otpCodes).values({

@@ -2,6 +2,8 @@ import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { encryptPhone, normalizePhone } from "../src/lib/auth/crypto";
+import { DEMO_CONTACTS, demoPhoneHash } from "../src/lib/demo";
 import * as schema from "../src/lib/db/schema";
 
 const url = process.env.DATABASE_URL;
@@ -33,13 +35,14 @@ async function main() {
       .returning()
   )[0];
 
-  async function makeUser(label: string, role: "MEMBER" | "COORDINATOR") {
+  async function makeUser(label: string, phone: string, role: "MEMBER" | "COORDINATOR") {
+    const normalized = normalizePhone(phone);
     const user = (
       await db
         .insert(schema.users)
         .values({
-          phoneEnc: `demo-enc-${label}`,
-          phoneHash: `demo-hash-${label}`,
+          phoneEnc: encryptPhone(normalized),
+          phoneHash: demoPhoneHash(phone),
           displayName: label,
         })
         .returning()
@@ -53,22 +56,27 @@ async function main() {
     return user;
   }
 
-  const coordinator = await makeUser("Koordinator Demo", "COORDINATOR");
-  const requester = await makeUser("Warga Demo 1", "MEMBER");
-  const helper = await makeUser("Warga Demo 2", "MEMBER");
+  const [coordinatorContact, requesterContact, helperContact] = DEMO_CONTACTS;
+  const coordinator = await makeUser(
+    coordinatorContact.label,
+    coordinatorContact.phone,
+    coordinatorContact.role,
+  );
+  const requester = await makeUser(
+    requesterContact.label,
+    requesterContact.phone,
+    requesterContact.role,
+  );
+  const helper = await makeUser(helperContact.label, helperContact.phone, helperContact.role);
 
-  await db.insert(schema.invites).values({
-    communityId: community.id,
-    phoneHash: "demo-hash-Warga Demo 1",
-    createdBy: coordinator.id,
-    expiresAt: new Date(Date.now() + 30 * 86_400_000),
-  });
-  await db.insert(schema.invites).values({
-    communityId: community.id,
-    phoneHash: "demo-hash-Warga Demo 2",
-    createdBy: coordinator.id,
-    expiresAt: new Date(Date.now() + 30 * 86_400_000),
-  });
+  for (const contact of [requesterContact, helperContact]) {
+    await db.insert(schema.invites).values({
+      communityId: community.id,
+      phoneHash: demoPhoneHash(contact.phone),
+      createdBy: coordinator.id,
+      expiresAt: new Date(Date.now() + 30 * 86_400_000),
+    });
+  }
 
   const needer = (
     await db
