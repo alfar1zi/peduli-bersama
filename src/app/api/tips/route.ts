@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     const context = await requireMember(parsed.data.communityId);
     const db = getDb();
 
-    const tip = await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const created = (
         await tx
           .insert(tips)
@@ -39,10 +39,8 @@ export async function POST(request: Request) {
         type: "TIP_RECEIVED",
         actorUserId: context.user.id,
       });
-      return created;
+      await notifyCoordinators(tx, parsed.data.communityId, "TIP_RECEIVED", { tipId: created.id });
     });
-
-    await notifyCoordinators(db, parsed.data.communityId, "TIP_RECEIVED", { tipId: tip.id });
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

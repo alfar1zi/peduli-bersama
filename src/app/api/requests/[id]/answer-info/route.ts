@@ -38,8 +38,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         actorUserId: context.user.id,
         meta: { answer: parsed.data.answer },
       });
+      await notifyCoordinators(tx, row.communityId, "INFO_ANSWERED", { requestId: id });
     });
-    await notifyCoordinators(db, row.communityId, "INFO_ANSWERED", { requestId: id });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

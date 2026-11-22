@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import useSWR from "swr";
+import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher } from "@/lib/client/fetcher";
 
 interface OwnRequest {
@@ -14,6 +15,7 @@ interface OwnRequest {
 }
 
 export default function MyRequestsPage() {
+  const labels = useNeedCardLabels();
   const t = useTranslations("pages.myRequests");
   const c = useTranslations("common");
   const items = useSWR<{ items: OwnRequest[] }>("/api/needs/mine", fetcher);
@@ -26,7 +28,7 @@ export default function MyRequestsPage() {
       <ul className="mt-8 flex flex-col gap-3">
         {items.data?.items.map((item) => (
           <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
-            <p className="font-semibold">{item.category.replaceAll("_", " ")}</p>
+            <p className="font-semibold">{labels.categoryText(item.category)}</p>
             <p className="mt-1 text-sm text-neutral-600">{t("statusLine", { label: item.neederLabel, state: item.state })}</p>
             <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">{c("detail")}</Link>
           </li>

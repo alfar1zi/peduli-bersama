@@ -58,6 +58,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
           type: "CLAIM_CREATED",
           actorUserId: context.user.id,
         });
+        await notifyCoordinators(tx, row.communityId, "SOMEONE_HELPING", { requestId: id });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -72,8 +73,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       }
       throw error;
     }
-
-    await notifyCoordinators(db, row.communityId, "SOMEONE_HELPING", { requestId: id });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

@@ -22,7 +22,7 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
   test.skip(!process.env.DATABASE_URL, "requires a seeded database");
   await login(page, "081111111111");
   await page.goto("/koordinator/antrian");
-  const submitted = page.getByRole("listitem").filter({ hasText: "COOKED_MEAL" });
+  const submitted = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
   await expect(submitted).toBeVisible();
   await submitted.getByRole("button", { name: "Verifikasi" }).click();
   await expect(submitted.getByText("VERIFIED")).toBeVisible();
@@ -30,11 +30,11 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
 
   await login(page, "081234567891");
   await page.goto("/butuh");
-  const need = page.getByRole("listitem").filter({ hasText: "COOKED_MEAL" });
+  const need = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
   await expect(need).toBeVisible();
   await need.getByRole("button", { name: "Saya bisa bantu" }).click();
   await page.goto("/bantuan-saya");
-  const claim = page.getByRole("listitem").filter({ hasText: "COOKED_MEAL" });
+  const claim = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
   await expect(claim).toBeVisible();
   await claim.getByRole("button", { name: "Sudah dititipkan" }).click();
   await expect(claim.getByText("HANDED_OVER")).toBeVisible();
