@@ -25,9 +25,9 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/peduli_test
-      SESSION_SECRET: ci-only-session-secret-not-used-in-production
-      PHONE_ENC_KEY: ci-only-phone-encryption-key-not-used-in-production
-      PHONE_HASH_PEPPER: ci-only-phone-hash-pepper-not-used-in-production
+      AUTH_SECRET: ci-only-auth-secret-not-used-in-production
+      PHONE_ENC_KEY: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+      PHONE_HASH_PEPPER: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       JOBS_SECRET: ci-only-jobs-secret-not-used-in-production
       OTP_PROVIDER: demo
       DEMO_MODE: "false"
