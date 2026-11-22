@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -24,6 +25,13 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export default function NewRequestPage() {
+  const t = useTranslations("pages.newRequest");
+  const l = useTranslations("labels");
+  const a = useTranslations("actions");
+  const cat = useTranslations("categories");
+  const tags = useTranslations("fitTags");
+  const urg = useTranslations("urgency");
+  const hand = useTranslations("handover");
   const router = useRouter();
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
@@ -49,7 +57,7 @@ export default function NewRequestPage() {
   const submit = handleSubmit(async (values) => {
     setServerError("");
     if (!communityId) {
-      setServerError("Komunitas belum tersedia.");
+      setServerError(t("noCommunity"));
       return;
     }
     try {
@@ -70,23 +78,23 @@ export default function NewRequestPage() {
 
   return (
     <main className="mx-auto max-w-xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">Ajukan bantuan</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="mt-2 text-sm text-neutral-600">
-        Hanya koordinator yang melihat siapa anda dan catatan pribadi anda.
+        {t("privacy")}
       </p>
       <form onSubmit={submit} className="mt-8 flex flex-col gap-5" noValidate>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Jenis kebutuhan</legend>
-          <select {...register("category")} className="rounded-md border border-neutral-300 px-3 py-2">
-            <option value="STAPLE_FOOD">Bahan pokok</option>
-            <option value="COOKED_MEAL">Makanan siap saji</option>
-            <option value="BABY_OR_SPECIAL_FOOD">Makanan bayi atau khusus</option>
+          <legend className="text-sm font-medium">{l("category")}</legend>
+          <select aria-label={l("category")} {...register("category")} className="rounded-md border border-neutral-300 px-3 py-2">
+            <option value="STAPLE_FOOD">{cat("STAPLE_FOOD")}</option>
+            <option value="COOKED_MEAL">{cat("COOKED_MEAL")}</option>
+            <option value="BABY_OR_SPECIAL_FOOD">{cat("BABY_OR_SPECIAL_FOOD")}</option>
           </select>
         </fieldset>
         <div className="grid grid-cols-2 gap-4">
           <TextField
             id="householdSize"
-            label="Jumlah orang"
+            label={l("householdSize")}
             type="number"
             min={1}
             max={20}
@@ -95,7 +103,7 @@ export default function NewRequestPage() {
           />
           <TextField
             id="days"
-            label="Jumlah hari"
+            label={l("days")}
             type="number"
             min={1}
             max={30}
@@ -104,19 +112,19 @@ export default function NewRequestPage() {
           />
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Kebutuhan khusus</legend>
+          <legend className="text-sm font-medium">{l("fitTags")}</legend>
           {["SOFT_FOOD", "NO_SPICY", "EASY_TO_OPEN"].map((tag) => (
             <label key={tag} className="flex items-center gap-2 text-sm">
               <input type="checkbox" value={tag} {...register("fitTags")} />
-              {tag.replaceAll("_", " ")}
+              {tags(tag)}
             </label>
           ))}
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Kedaluwarsa</legend>
+          <legend className="text-sm font-medium">{l("urgency")}</legend>
           {[
-            ["NORMAL", "Biasa"],
-            ["URGENT", "Mendesak hari ini"],
+            ["NORMAL", urg("NORMAL")],
+            ["URGENT", urg("URGENT")],
           ].map(([value, label]) => (
             <label key={value} className="flex items-center gap-2 text-sm">
               <input type="radio" value={value} {...register("urgency")} />
@@ -125,10 +133,10 @@ export default function NewRequestPage() {
           ))}
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Cara menerima</legend>
+          <legend className="text-sm font-medium">{l("handover")}</legend>
           {[
-            ["PICKUP_POINT", "Ambil di titik penyerahan"],
-            ["DOOR_DELIVERY", "Diantar koordinator"],
+            ["PICKUP_POINT", hand("PICKUP_POINT")],
+            ["DOOR_DELIVERY", hand("DOOR_DELIVERY")],
           ].map(([value, label]) => (
             <label key={value} className="flex items-center gap-2 text-sm">
               <input type="radio" value={value} {...register("handoverMode")} />
@@ -138,21 +146,21 @@ export default function NewRequestPage() {
         </fieldset>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" {...register("assisted")} />
-          Saya mengajukan untuk orang lain
+          {t("assisted")}
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" {...register("consentRecorded")} />
-          Persetujuan sudah tercatat
+          {t("consent")}
         </label>
         <TextField
           id="privateNote"
-          label="Catatan untuk koordinator (opsional)"
+          label={l("privateNote")}
           error={errors.privateNote?.message}
           {...register("privateNote")}
         />
         {serverError ? <Notice>{serverError}</Notice> : null}
         <PrimaryButton type="submit" disabled={isSubmitting}>
-          Kirim permintaan
+          {a("submitRequest")}
         </PrimaryButton>
       </form>
     </main>

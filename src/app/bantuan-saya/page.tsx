@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { ActionButton } from "@/components/action-button";
 import { fetcher } from "@/lib/client/fetcher";
@@ -13,28 +14,23 @@ interface MyClaim {
 }
 
 export default function MyHelpPage() {
+  const t = useTranslations("pages.helpMine");
+  const c = useTranslations("common");
+  const a = useTranslations("actions");
   const claims = useSWR<{ items: MyClaim[] }>("/api/claims/mine", fetcher);
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">Bantuan saya</h1>
-      {claims.error ? <p role="alert" className="mt-6 text-sm text-red-700">Gagal memuat.</p> : null}
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      {claims.error ? <p role="alert" className="mt-6 text-sm text-red-700">{t("failed")}</p> : null}
       <ul className="mt-8 flex flex-col gap-4">
         {claims.data?.items.map((item) => (
           <li key={item.claimId} className="rounded-lg border border-neutral-200 bg-white p-5">
             <p className="font-semibold">{item.category.replaceAll("_", " ")}</p>
-            <p className="mt-1 text-sm text-neutral-600">Status: {item.state}</p>
+            <p className="mt-1 text-sm text-neutral-600">{c("status")}: {item.state}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <ActionButton
-                url={`/api/claims/${item.claimId}/release`}
-                label="Lepaskan bantuan"
-                onDone={() => claims.mutate()}
-              />
-              <ActionButton
-                url={`/api/claims/${item.claimId}/dropped-off`}
-                label="Sudah dititipkan"
-                onDone={() => claims.mutate()}
-              />
+              <ActionButton url={`/api/claims/${item.claimId}/release`} label={a("release")} onDone={() => claims.mutate()} />
+              <ActionButton url={`/api/claims/${item.claimId}/dropped-off`} label={a("droppedOff")} onDone={() => claims.mutate()} />
             </div>
           </li>
         ))}

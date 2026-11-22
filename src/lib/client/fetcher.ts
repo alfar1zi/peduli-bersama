@@ -16,7 +16,8 @@ export interface MemberNeedCard {
   days: number;
   fitTags: string[];
   urgency: string;
-  ageLabel: string;
-  handoverLabel: string;
+  ageBucket: "JUST_NOW" | "HOURS" | "DAYS";
+  ageValue: number;
+  handoverMode: string;
   state: string;
 }

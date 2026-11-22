@@ -1,4 +1,199 @@
 {
+  "common": {
+    "loading": "Loading...",
+    "failedLoad": "Failed to load.",
+    "back": "Back",
+    "detail": "View detail",
+    "status": "Status",
+    "none": "None",
+    "skipNav": "Skip navigation",
+    "demoData": "SIMULATED DATA"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "needs": "Needs",
+    "newRequest": "Request help",
+    "myRequests": "My requests",
+    "myHelp": "My help",
+    "tips": "Tips",
+    "offers": "Offers",
+    "notifications": "Notifications",
+    "queue": "Queue",
+    "metrics": "Metrics",
+    "residentTips": "Resident tips",
+    "invites": "Invites"
+  },
+  "labels": {
+    "phone": "Phone number",
+    "phoneTooShort": "Phone number is too short",
+    "code": "Access code",
+    "codeRequired": "Code must be six digits",
+    "householdSize": "People",
+    "days": "Days",
+    "quantity": "Quantity",
+    "summary": "What can you provide",
+    "availableUntil": "Available until",
+    "dropOffNote": "Handover note",
+    "privateNote": "Private note for coordinator (optional)",
+    "answer": "Answer for coordinator",
+    "tipBody": "What did you see?",
+    "locationHint": "Location hint (optional)",
+    "askQuestion": "Question for requester",
+    "askPlaceholder": "Ask for more detail",
+    "category": "Need type",
+    "fitTags": "Special needs",
+    "urgency": "Urgency",
+    "handover": "Handover method",
+    "recipient": "Recipient",
+    "result": "Outcome",
+    "question": "Coordinator question"
+  },
+  "actions": {
+    "sendCode": "Send code",
+    "sendingCode": "Sending code",
+    "verify": "Verify",
+    "checking": "Checking",
+    "submitRequest": "Submit request",
+    "claim": "I can help",
+    "release": "Release help",
+    "droppedOff": "Handed over",
+    "confirmReceived": "Received",
+    "close": "Close request",
+    "cancel": "Cancel request",
+    "cancelShort": "Cancel",
+    "verifyShort": "Verify",
+    "decline": "Decline",
+    "ask": "Ask",
+    "sendAnswer": "Send answer",
+    "sendTip": "Send report",
+    "addOffer": "Add offer",
+    "createInvite": "Create invite",
+    "markRead": "Mark as read"
+  },
+  "categories": {
+    "STAPLE_FOOD": "Staple food",
+    "COOKED_MEAL": "Cooked meal",
+    "BABY_OR_SPECIAL_FOOD": "Baby or special food"
+  },
+  "fitTags": {
+    "SOFT_FOOD": "Soft food",
+    "NO_SPICY": "Not spicy",
+    "EASY_TO_OPEN": "Easy to open"
+  },
+  "urgency": {
+    "NORMAL": "Normal",
+    "URGENT": "Urgent today"
+  },
+  "handover": {
+    "PICKUP_POINT": "Pick up at handover point",
+    "DOOR_DELIVERY": "Delivered by coordinator"
+  },
+  "pages": {
+    "helpMine": {
+      "title": "My help",
+      "failed": "Failed to load."
+    },
+    "newRequest": {
+      "title": "Request help",
+      "privacy": "Only the coordinator sees who you are and your private note.",
+      "assisted": "I am requesting for someone else",
+      "consent": "Consent has been recorded",
+      "noCommunity": "Community is not available yet."
+    },
+    "needs": {
+      "title": "Community needs",
+      "failed": "Failed to load the list.",
+      "empty": "No needs are shown yet.",
+      "peopleDays": "{people} people, {days} days, {age}",
+      "urgent": "Urgent"
+    },
+    "queue": {
+      "title": "Coordinator queue",
+      "failed": "Failed to load the queue.",
+      "failedAction": "Action failed.",
+      "failedQuestion": "Question could not be sent.",
+      "declineReason": "Does not meet criteria",
+      "note": "Note: {note}",
+      "question": "Question: {question}",
+      "peopleDays": "{people} people, {days} days"
+    },
+    "metrics": {
+      "title": "Community summary",
+      "demo": "DEMO DATA",
+      "under12h": "Open under 12 hours",
+      "over24h": "Open over 24 hours",
+      "median": "Median to handover",
+      "hours": "{hours} hours",
+      "noData": "not yet",
+      "blocked": "Duplicate claims blocked",
+      "multiHelper": "Fulfilled by more than one helper"
+    },
+    "coordinatorTips": {
+      "title": "Incoming reports"
+    },
+    "invites": {
+      "title": "Invite member",
+      "privacy": "Phone numbers are stored as hashes. No SMS is sent.",
+      "done": "Invite created.",
+      "failed": "Invite could not be created."
+    },
+    "login": {
+      "title": "Sign in to PeduliBersama",
+      "help": "Enter the phone number registered in your community.",
+      "failed": "Number not registered or too many attempts.",
+      "demo": "Demo mode: no SMS is sent."
+    },
+    "verify": {
+      "title": "Enter the code",
+      "help": "Six-digit code for {phone}.",
+      "demo": "Demo code:",
+      "failed": "Wrong, expired, or unregistered code."
+    },
+    "pending": {
+      "title": "Active membership",
+      "body": "Your number is verified. The coordinator can see your identity. Other residents only see questions and help offers.",
+      "home": "Back to home"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unread": "{count} unread"
+    },
+    "offers": {
+      "title": "Help offers"
+    },
+    "myRequests": {
+      "title": "My requests",
+      "empty": "No requests yet.",
+      "statusLine": "{label}, status {state}"
+    },
+    "detail": {
+      "title": "Request detail",
+      "communityTitle": "Community need",
+      "failed": "Failed to load.",
+      "answerFailed": "Answer could not be sent.",
+      "type": "Type",
+      "recipient": "Recipient",
+      "self": "Myself",
+      "privateNote": "Private note",
+      "fitTags": "Special needs",
+      "handover": "Handover",
+      "peopleDays": "{people} people, {days} days, {age}"
+    },
+    "tips": {
+      "title": "Private report",
+      "privacy": "Only the coordinator sees this report. No public card is created.",
+      "done": "Report sent.",
+      "failed": "Report could not be sent.",
+      "tooShort": "Write something"
+    }
+  },
+  "age": {
+    "justNow": "just now",
+    "hoursAgo": "{count} hours ago",
+    "daysAgo": "{count} days ago"
+  },
   "home": {
     "title": "PeduliBersama",
     "tagline": "Help each other, discreetly."

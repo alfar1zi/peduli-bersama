@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import useSWR from "swr";
 import { useState } from "react";
@@ -22,6 +23,10 @@ interface QueueItem {
 }
 
 export default function QueuePage() {
+  const t = useTranslations("pages.queue");
+  const c = useTranslations("common");
+  const a = useTranslations("actions");
+  const l = useTranslations("labels");
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
   const queue = useSWR<{ items: QueueItem[] }>(
@@ -36,10 +41,10 @@ export default function QueuePage() {
     const response = await fetch(`/api/coordinator/requests/${id}/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ reason: "Tidak memenuhi kriteria" }),
+      body: JSON.stringify({ reason: t("declineReason") }),
     });
     if (!response.ok) {
-      setError("Tindakan gagal.");
+      setError(t("failedAction"));
       return;
     }
     await queue.mutate();
@@ -53,7 +58,7 @@ export default function QueuePage() {
       body: JSON.stringify({ question: drafts[id] ?? "" }),
     });
     if (!response.ok) {
-      setError("Pertanyaan gagal dikirim.");
+      setError(t("failedQuestion"));
       return;
     }
     setDrafts((current) => ({ ...current, [id]: "" }));
@@ -62,49 +67,49 @@ export default function QueuePage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">Antrean koordinator</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {error ? <div className="mt-4"><Notice>{error}</Notice></div> : null}
-      {queue.error ? <p role="alert" className="mt-4 text-sm text-red-700">Gagal memuat antrean.</p> : null}
+      {queue.error ? <p role="alert" className="mt-4 text-sm text-red-700">{t("failed")}</p> : null}
       <ul className="mt-8 flex flex-col gap-4">
         {queue.data?.items.map((item) => (
           <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
             <p className="font-semibold">{item.needer.privateLabel}</p>
             <p className="mt-1 text-sm text-neutral-600">
-              {item.category.replaceAll("_", " ")}, {item.householdSize} orang, {item.days} hari
+              {item.category.replaceAll("_", " ")}, {t("peopleDays", { people: item.householdSize, days: item.days })}
             </p>
             {item.privateNote ? (
-              <p className="mt-2 text-sm text-neutral-600">Catatan: {item.privateNote}</p>
+              <p className="mt-2 text-sm text-neutral-600">{t("note", { note: item.privateNote })}</p>
             ) : null}
-            <p className="mt-2 text-xs text-neutral-500">Status: {item.state}</p>
+            <p className="mt-2 text-xs text-neutral-500">{c("status")}: {item.state}</p>
             {item.question ? (
-              <p className="mt-2 text-sm text-amber-800">Pertanyaan: {item.question}</p>
+              <p className="mt-2 text-sm text-amber-800">{t("question", { question: item.question })}</p>
             ) : null}
             <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
-              Lihat detail
+              {c("detail")}
             </Link>
             {item.state === "SUBMITTED" ? (
               <div className="mt-4 flex flex-col gap-3">
                 <div className="flex gap-3">
                   <PrimaryButton type="button" onClick={() => void decide(item.id, "verify")}>
-                    Verifikasi
+                    {a("verifyShort")}
                   </PrimaryButton>
                   <button
                     type="button"
                     onClick={() => void decide(item.id, "decline")}
                     className="rounded-md border border-neutral-300 px-4 py-3 text-sm font-semibold"
                   >
-                    Tolak
+                    {a("decline")}
                   </button>
                 </div>
                 <div className="flex max-w-md gap-2">
                   <label className="sr-only" htmlFor={`question-${item.id}`}>
-                    Pertanyaan untuk peminta
+                    {l("askQuestion")}
                   </label>
                   <input
                     id={`question-${item.id}`}
                     value={drafts[item.id] ?? ""}
                     onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
-                    placeholder="Tanya detail tambahan"
+                    placeholder={l("askPlaceholder")}
                     className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
                   />
                   <button
@@ -112,7 +117,7 @@ export default function QueuePage() {
                     onClick={() => void askInfo(item.id)}
                     className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-semibold"
                   >
-                    Tanya
+                    {a("ask")}
                   </button>
                 </div>
               </div>
@@ -121,7 +126,7 @@ export default function QueuePage() {
               <div className="mt-3 max-w-xs">
                 <ActionButton
                   url={`/api/requests/${item.id}/cancel`}
-                  label="Batalkan"
+                  label={a("cancelShort")}
                   onDone={() => void queue.mutate()}
                 />
               </div>
