@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import useSWR from "swr";
 import { ActionButton } from "@/components/action-button";
+import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher, type MeResponse, type MemberNeedCard } from "@/lib/client/fetcher";
 
 export default function NeedsPage() {
   const t = useTranslations("pages.needs");
   const c = useTranslations("common");
+  const labels = useNeedCardLabels();
   const a = useTranslations("actions");
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
@@ -33,11 +35,11 @@ export default function NeedsPage() {
             <div className="flex items-start gap-3">
               <HeartIcon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-teal-800" />
               <div>
-                <p className="font-semibold">{card.category.replaceAll("_", " ")}</p>
+                <p className="font-semibold">{labels.categoryText(card.category)}</p>
                 <p className="mt-1 text-sm text-neutral-600">
-                  {card.householdSize} orang, {card.days} hari, {card.ageLabel}
+                  {t("peopleDays", { people: card.householdSize, days: card.days, age: labels.ageText(card) })}
                 </p>
-                <p className="mt-1 text-sm text-neutral-600">{card.handoverLabel}</p>
+                <p className="mt-1 text-sm text-neutral-600">{labels.handoverText(card.handoverMode)}</p>
                 {card.urgency === "URGENT" ? <p className="mt-2 text-sm font-semibold text-red-700">{t("urgent")}</p> : null}
                 <p className="mt-2 text-xs text-neutral-500">{card.fitTags.join(", ")}</p>
                 {card.state === "VERIFIED" ? (

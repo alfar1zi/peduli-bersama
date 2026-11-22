@@ -42,7 +42,7 @@ export function AppNav() {
           PeduliBersama
         </Link>
         {links.map((link) => (
-          <Link key={link.href} href={link.href} className={linkClass(pathname === link.href)}>
+          <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={linkClass(pathname === link.href)}>
             {link.label}
           </Link>
         ))}
