@@ -1,0 +1,46 @@
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { handleApiError } from "@/lib/api";
+import { AuthError, requireUser } from "@/lib/auth/guards";
+import { getDb } from "@/lib/db";
+import { events, needers, requests } from "@/lib/db/schema";
+import { notifyCoordinators } from "@/lib/domain/notifications";
+import { transition } from "@/lib/domain/requestMachine";
+
+const schema = z.object({ answer: z.string().min(1).max(500) });
+
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
+
+    const context = await requireUser();
+    const db = getDb();
+    const row = (await db.select().from(requests).where(eq(requests.id, id)).limit(1))[0];
+    if (!row) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+
+    const needer = (await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1))[0];
+    const isRequester = needer?.userId === context.user.id || row.createdByUserId === context.user.id;
+    if (!isRequester) throw new AuthError("Not allowed", 403);
+
+    const decision = transition(row.state, "ANSWER_INFO", "MEMBER");
+    if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
+
+    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
+    await db.insert(events).values({
+      communityId: row.communityId,
+      entityType: "REQUEST",
+      entityId: id,
+      type: "ANSWER_INFO",
+      actorUserId: context.user.id,
+      meta: { answer: parsed.data.answer },
+    });
+    await notifyCoordinators(db, row.communityId, "INFO_ANSWERED", { requestId: id });
+
+    return NextResponse.json({ ok: true, state: decision.next });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

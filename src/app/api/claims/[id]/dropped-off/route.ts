@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { AuthError, requireUser } from "@/lib/auth/guards";
 import { transition } from "@/lib/domain/requestMachine";
+import { notifyCoordinators } from "@/lib/domain/notifications";
 import { getDb } from "@/lib/db";
 import { claims, events, handoverPoints, needers, notifications, requests } from "@/lib/db/schema";
 
@@ -36,17 +37,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const payload = { requestId: row.id, point: point?.name ?? "Titik penyerahan", instructions: point?.instructions ?? "" };
 
     if (row.handoverMode === "DOOR_DELIVERY") {
-      const coordinators = context.memberships.filter(
-        (item) => item.communityId === row.communityId && item.role === "COORDINATOR" && item.status === "ACTIVE",
-      );
-      for (const coordinator of coordinators) {
-        await db.insert(notifications).values({
-          userId: coordinator.userId,
-          communityId: row.communityId,
-          type: "ITEMS_WAITING_FOR_DELIVERY",
-          payload,
-        });
-      }
+      await notifyCoordinators(db, row.communityId, "ITEMS_WAITING_FOR_DELIVERY", payload);
     } else if (needer?.userId) {
       await db.insert(notifications).values({
         userId: needer.userId,

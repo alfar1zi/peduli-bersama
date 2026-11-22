@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import useSWR from "swr";
 import { useState } from "react";
+import { ActionButton } from "@/components/action-button";
 import { Notice, PrimaryButton } from "@/components/ui";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 
@@ -14,6 +16,7 @@ interface QueueItem {
   days: number;
   fitTags: string[];
   privateNote: string | null;
+  question: string | null;
   submittedAt: string;
   needer: { privateLabel: string; consentStatus: string; consentMethod: string | null };
 }
@@ -26,6 +29,7 @@ export default function QueuePage() {
     fetcher,
   );
   const [error, setError] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   async function decide(id: string, action: "verify" | "decline") {
     setError("");
@@ -38,6 +42,21 @@ export default function QueuePage() {
       setError("Tindakan gagal.");
       return;
     }
+    await queue.mutate();
+  }
+
+  async function askInfo(id: string) {
+    setError("");
+    const response = await fetch(`/api/coordinator/requests/${id}/ask-info`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question: drafts[id] ?? "" }),
+    });
+    if (!response.ok) {
+      setError("Pertanyaan gagal dikirim.");
+      return;
+    }
+    setDrafts((current) => ({ ...current, [id]: "" }));
     await queue.mutate();
   }
 
@@ -57,18 +76,54 @@ export default function QueuePage() {
               <p className="mt-2 text-sm text-neutral-600">Catatan: {item.privateNote}</p>
             ) : null}
             <p className="mt-2 text-xs text-neutral-500">Status: {item.state}</p>
+            {item.question ? (
+              <p className="mt-2 text-sm text-amber-800">Pertanyaan: {item.question}</p>
+            ) : null}
+            <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
+              Lihat detail
+            </Link>
             {item.state === "SUBMITTED" ? (
-              <div className="mt-4 flex gap-3">
-                <PrimaryButton type="button" onClick={() => decide(item.id, "verify")}>
-                  Verifikasi
-                </PrimaryButton>
-                <button
-                  type="button"
-                  onClick={() => decide(item.id, "decline")}
-                  className="rounded-md border border-neutral-300 px-4 py-3 text-sm font-semibold"
-                >
-                  Tolak
-                </button>
+              <div className="mt-4 flex flex-col gap-3">
+                <div className="flex gap-3">
+                  <PrimaryButton type="button" onClick={() => void decide(item.id, "verify")}>
+                    Verifikasi
+                  </PrimaryButton>
+                  <button
+                    type="button"
+                    onClick={() => void decide(item.id, "decline")}
+                    className="rounded-md border border-neutral-300 px-4 py-3 text-sm font-semibold"
+                  >
+                    Tolak
+                  </button>
+                </div>
+                <div className="flex max-w-md gap-2">
+                  <label className="sr-only" htmlFor={`question-${item.id}`}>
+                    Pertanyaan untuk peminta
+                  </label>
+                  <input
+                    id={`question-${item.id}`}
+                    value={drafts[item.id] ?? ""}
+                    onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
+                    placeholder="Tanya detail tambahan"
+                    className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void askInfo(item.id)}
+                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-semibold"
+                  >
+                    Tanya
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {["SUBMITTED", "VERIFIED", "CLAIMED"].includes(item.state) ? (
+              <div className="mt-3 max-w-xs">
+                <ActionButton
+                  url={`/api/requests/${item.id}/cancel`}
+                  label="Batalkan"
+                  onDone={() => void queue.mutate()}
+                />
               </div>
             ) : null}
           </li>
