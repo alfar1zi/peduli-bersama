@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import useSWR from "swr";
 import { ActionButton } from "@/components/action-button";
 import { fetcher } from "@/lib/client/fetcher";
@@ -9,6 +10,7 @@ interface Notification {
   type: string;
   readAt: string | null;
   createdAt: string;
+  payload: { requestId?: string };
 }
 
 export default function NotificationsPage() {
@@ -25,6 +27,11 @@ export default function NotificationsPage() {
           <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
             <p className="text-sm font-medium">{item.type.replaceAll("_", " ")}</p>
             <p className="mt-1 text-xs text-neutral-500">{item.createdAt}</p>
+            {item.payload.requestId ? (
+              <Link href={`/permintaan/${item.payload.requestId}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
+                Lihat permintaan
+              </Link>
+            ) : null}
             {!item.readAt ? (
               <div className="mt-3 max-w-xs">
                 <ActionButton

@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { AuthError, requireUser } from "@/lib/auth/guards";
 import { evaluateClaim, isUniqueViolation } from "@/lib/domain/claimRules";
+import { notifyCoordinators } from "@/lib/domain/notifications";
 import { getDb } from "@/lib/db";
-import { claims, events, needers, notifications, requests } from "@/lib/db/schema";
+import { claims, events, needers, requests } from "@/lib/db/schema";
 
 const CLAIM_HOURS = 24;
 
@@ -71,17 +72,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       actorUserId: context.user.id,
     });
 
-    const coordinators = context.memberships.filter(
-      (item) => item.communityId === row.communityId && item.role === "COORDINATOR" && item.status === "ACTIVE",
-    );
-    for (const coordinator of coordinators) {
-      await db.insert(notifications).values({
-        userId: coordinator.userId,
-        communityId: row.communityId,
-        type: "SOMEONE_HELPING",
-        payload: { requestId: id },
-      });
-    }
+    await notifyCoordinators(db, row.communityId, "SOMEONE_HELPING", { requestId: id });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

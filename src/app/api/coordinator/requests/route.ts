@@ -1,9 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { requireCoordinator } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
-import { needers, requests } from "@/lib/db/schema";
+import { askInfoMeta } from "@/lib/domain/eventMeta";
+import { events, needers, requests } from "@/lib/db/schema";
 
 export async function GET(request: Request) {
   try {
@@ -19,6 +20,16 @@ export async function GET(request: Request) {
       .where(eq(requests.communityId, communityId))
       .orderBy(desc(requests.urgency), requests.submittedAt);
 
+    const questions = await db
+      .select()
+      .from(events)
+      .where(and(eq(events.communityId, communityId), eq(events.type, "ASK_INFO")));
+    const questionByRequest = new Map<string, string>();
+    for (const event of questions) {
+      const meta = askInfoMeta.safeParse(event.meta);
+      if (meta.success) questionByRequest.set(event.entityId, meta.data.question);
+    }
+
     return NextResponse.json({
       items: rows.map(({ request: item, needer }) => ({
         id: item.id,
@@ -29,6 +40,7 @@ export async function GET(request: Request) {
         days: item.days,
         fitTags: item.fitTags,
         privateNote: item.privateNote,
+        question: questionByRequest.get(item.id) ?? null,
         submittedAt: item.submittedAt,
         needer: {
           privateLabel: needer.privateLabel,

@@ -97,9 +97,11 @@ const rules: Record<RequestState, Partial<Record<RequestAction, Rule>>> = {
       roles: ["MEMBER", "COORDINATOR"],
       closeOutcome: "FULFILLED",
     },
+    CLOSE: { next: "CLOSED", roles: ["COORDINATOR"], closeOutcome: "FULFILLED" },
   },
   DELIVERED: {
     CONFIRM_RECEIVED: { next: "CLOSED", roles: ["MEMBER", "COORDINATOR"], closeOutcome: "FULFILLED" },
+    CLOSE: { next: "CLOSED", roles: ["COORDINATOR"], closeOutcome: "FULFILLED" },
   },
   CLOSED: {},
   DECLINED: {},

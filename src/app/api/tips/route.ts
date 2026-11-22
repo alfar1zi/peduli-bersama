@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api";
 import { requireMember } from "@/lib/auth/guards";
+import { notifyCoordinators } from "@/lib/domain/notifications";
 import { getDb } from "@/lib/db";
-import { events, notifications, tips } from "@/lib/db/schema";
+import { events, tips } from "@/lib/db/schema";
 
 const schema = z.object({
   communityId: z.uuid(),
@@ -30,20 +31,7 @@ export async function POST(request: Request) {
         .returning({ id: tips.id })
     )[0];
 
-    const coordinators = context.memberships.filter(
-      (item) =>
-        item.communityId === parsed.data.communityId &&
-        item.role === "COORDINATOR" &&
-        item.status === "ACTIVE",
-    );
-    for (const coordinator of coordinators) {
-      await db.insert(notifications).values({
-        userId: coordinator.userId,
-        communityId: parsed.data.communityId,
-        type: "TIP_RECEIVED",
-        payload: { tipId: tip.id },
-      });
-    }
+    await notifyCoordinators(db, parsed.data.communityId, "TIP_RECEIVED", { tipId: tip.id });
 
     await db.insert(events).values({
       communityId: parsed.data.communityId,

@@ -1,0 +1,38 @@
+"use client";
+
+import Link from "next/link";
+import useSWR from "swr";
+import { fetcher } from "@/lib/client/fetcher";
+
+interface OwnRequest {
+  id: string;
+  state: string;
+  category: string;
+  submittedAt: string;
+  neederLabel: string;
+}
+
+export default function MyRequestsPage() {
+  const items = useSWR<{ items: OwnRequest[] }>("/api/needs/mine", fetcher);
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-12">
+      <h1 className="text-2xl font-semibold">Permintaan saya</h1>
+      {items.error ? <p role="alert" className="mt-6 text-sm text-red-700">Gagal memuat.</p> : null}
+      {items.data?.items.length === 0 ? (
+        <p className="mt-6 text-sm text-neutral-600">Belum ada permintaan.</p>
+      ) : null}
+      <ul className="mt-8 flex flex-col gap-3">
+        {items.data?.items.map((item) => (
+          <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
+            <p className="font-semibold">{item.category.replaceAll("_", " ")}</p>
+            <p className="mt-1 text-sm text-neutral-600">{item.neederLabel}, status {item.state}</p>
+            <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
+              Lihat detail
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

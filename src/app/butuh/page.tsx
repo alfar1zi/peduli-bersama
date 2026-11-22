@@ -53,6 +53,9 @@ export default function NeedsPage() {
                     />
                   </div>
                 ) : null}
+                <Link href={`/permintaan/${card.id}`} className="mt-3 inline-block text-sm font-semibold text-teal-800 underline">
+                  Lihat detail
+                </Link>
               </div>
             </div>
           </li>

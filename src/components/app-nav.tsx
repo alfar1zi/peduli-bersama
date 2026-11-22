@@ -9,6 +9,7 @@ import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 const memberLinks = [
   { href: "/butuh", label: "Kebutuhan" },
   { href: "/butuh/baru", label: "Ajukan bantuan" },
+  { href: "/permintaan-saya", label: "Permintaan saya" },
   { href: "/bantuan-saya", label: "Bantuan saya" },
   { href: "/tips", label: "Tips" },
   { href: "/penawaran", label: "Penawaran" },
