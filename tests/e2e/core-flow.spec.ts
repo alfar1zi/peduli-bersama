@@ -20,9 +20,23 @@ async function logout(page: Page) {
 
 test("requester, coordinator, and helper complete a request", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "requires a seeded database");
+
+  const people = 2 + Math.floor(Math.random() * 18);
+  const days = 2 + Math.floor(Math.random() * 28);
+  const sizeText = `${people} orang, ${days} hari`;
+
+  await login(page, "081234567890");
+  await page.goto("/butuh/baru");
+  await page.getByLabel("Jenis kebutuhan").selectOption("COOKED_MEAL");
+  await page.getByLabel("Jumlah orang").fill(String(people));
+  await page.getByLabel("Jumlah hari").fill(String(days));
+  await page.getByRole("button", { name: "Kirim permintaan" }).click();
+  await expect(page).toHaveURL(/\/butuh$/);
+  await logout(page);
+
   await login(page, "081111111111");
   await page.goto("/koordinator/antrian");
-  const submitted = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
+  const submitted = page.getByRole("listitem").filter({ hasText: sizeText });
   await expect(submitted).toBeVisible();
   await submitted.getByRole("button", { name: "Verifikasi" }).click();
   await expect(submitted.getByText("VERIFIED")).toBeVisible();
@@ -30,11 +44,14 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
 
   await login(page, "081234567891");
   await page.goto("/butuh");
-  const need = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
+  const need = page.getByRole("listitem").filter({ hasText: sizeText });
   await expect(need).toBeVisible();
   await need.getByRole("button", { name: "Saya bisa bantu" }).click();
   await page.goto("/bantuan-saya");
-  const claim = page.getByRole("listitem").filter({ hasText: "Makanan siap saji" });
+  const claim = page
+    .getByRole("listitem")
+    .filter({ hasText: "Makanan siap saji" })
+    .filter({ hasText: "CLAIMED" });
   await expect(claim).toBeVisible();
   await claim.getByRole("button", { name: "Sudah dititipkan" }).click();
   await expect(claim.getByText("HANDED_OVER")).toBeVisible();
