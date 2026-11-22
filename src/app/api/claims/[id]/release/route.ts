@@ -29,14 +29,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const decision = transition(requestRow.state, "RELEASE", isHelper ? "MEMBER" : "COORDINATOR");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    await db.update(claims).set({ status: "RELEASED" }).where(eq(claims.id, id));
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, row.requestId));
-    await db.insert(events).values({
-      communityId: requestRow.communityId,
-      entityType: "CLAIM",
-      entityId: id,
-      type: "CLAIM_RELEASED",
-      actorUserId: context.user.id,
+    await db.transaction(async (tx) => {
+      await tx.update(claims).set({ status: "RELEASED" }).where(eq(claims.id, id));
+      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.requestId));
+      await tx.insert(events).values({
+        communityId: requestRow.communityId,
+        entityType: "CLAIM",
+        entityId: id,
+        type: "CLAIM_RELEASED",
+        actorUserId: context.user.id,
+      });
     });
 
     return NextResponse.json({ ok: true, state: decision.next });

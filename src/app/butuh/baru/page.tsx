@@ -71,8 +71,8 @@ export default function NewRequestPage() {
         throw new Error(body.error ?? "REQUEST_FAILED");
       }
       router.push("/butuh");
-    } catch (error) {
-      setServerError(error instanceof Error ? error.message : "REQUEST_FAILED");
+    } catch {
+      setServerError(t("failed"));
     }
   });
 

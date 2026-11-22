@@ -100,7 +100,8 @@
       "privacy": "Hanya koordinator yang melihat siapa anda dan catatan pribadi anda.",
       "assisted": "Saya mengajukan untuk orang lain",
       "consent": "Persetujuan sudah tercatat",
-      "noCommunity": "Komunitas belum tersedia."
+      "noCommunity": "Komunitas belum tersedia.",
+      "failed": "Permintaan gagal dikirim."
     },
     "needs": {
       "title": "Kebutuhan di komunitas",

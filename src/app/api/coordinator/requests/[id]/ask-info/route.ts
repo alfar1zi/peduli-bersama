@@ -31,25 +31,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const decision = transition(row.state, "ASK_INFO", "COORDINATOR");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "ASK_INFO",
-      actorUserId: context.user.id,
-      meta: { question: parsed.data.question },
-    });
-
     const needer = (await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1))[0];
-    if (needer?.userId) {
-      await db.insert(notifications).values({
-        userId: needer.userId,
+    await db.transaction(async (tx) => {
+      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
+      await tx.insert(events).values({
         communityId: row.communityId,
-        type: "INFO_REQUESTED",
-        payload: { requestId: id },
+        entityType: "REQUEST",
+        entityId: id,
+        type: "ASK_INFO",
+        actorUserId: context.user.id,
+        meta: { question: parsed.data.question },
       });
-    }
+
+      if (needer?.userId) {
+        await tx.insert(notifications).values({
+          userId: needer.userId,
+          communityId: row.communityId,
+          type: "INFO_REQUESTED",
+          payload: { requestId: id },
+        });
+      }
+    });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

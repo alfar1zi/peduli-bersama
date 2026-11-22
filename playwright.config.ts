@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const webEnv = Object.fromEntries(
+  Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+);
+webEnv.DEMO_MODE = "true";
+webEnv.AUTH_SECRET ??= "local-e2e-only-secret";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -16,5 +22,6 @@ export default defineConfig({
     url: process.env.APP_BASE_URL ?? "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: webEnv,
   },
 });

@@ -27,21 +27,23 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const decision = transition(row.state, "CANCEL", isRequester ? "MEMBER" : "COORDINATOR");
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
-    await db.update(requests).set({
-      state: decision.next,
-      closeOutcome: decision.closeOutcome,
-      closedAt: new Date(),
-    }).where(eq(requests.id, id));
-    await db.update(claims)
-      .set({ status: "RELEASED" })
-      .where(and(eq(claims.requestId, id), inArray(claims.status, ["ACTIVE", "COMPLETED"])));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "REQUEST_CANCELLED",
-      actorUserId: context.user.id,
-      meta: { outcome: decision.closeOutcome },
+    await db.transaction(async (tx) => {
+      await tx.update(requests).set({
+        state: decision.next,
+        closeOutcome: decision.closeOutcome,
+        closedAt: new Date(),
+      }).where(eq(requests.id, id));
+      await tx.update(claims)
+        .set({ status: "RELEASED" })
+        .where(and(eq(claims.requestId, id), inArray(claims.status, ["ACTIVE", "COMPLETED"])));
+      await tx.insert(events).values({
+        communityId: row.communityId,
+        entityType: "REQUEST",
+        entityId: id,
+        type: "REQUEST_CANCELLED",
+        actorUserId: context.user.id,
+        meta: { outcome: decision.closeOutcome },
+      });
     });
 
     return NextResponse.json({ ok: true, state: decision.next });

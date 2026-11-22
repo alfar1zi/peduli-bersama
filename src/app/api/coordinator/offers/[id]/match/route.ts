@@ -64,11 +64,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
     try {
-      await db.insert(claims).values({
-        requestId: row.id,
-        helperUserId: offer.userId,
-        status: "ACTIVE",
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      await db.transaction(async (tx) => {
+        await tx.insert(claims).values({
+          requestId: row.id,
+          helperUserId: offer.userId,
+          status: "ACTIVE",
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        });
+        await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
+        await tx.update(offers).set({ status: "MATCHED" }).where(eq(offers.id, id));
+        await tx.insert(events).values({
+          communityId: row.communityId,
+          entityType: "REQUEST",
+          entityId: row.id,
+          type: "CLAIM_CREATED",
+          actorUserId: context.user.id,
+          meta: { fromOffer: id },
+        });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -83,17 +95,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
       throw error;
     }
-
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
-    await db.update(offers).set({ status: "MATCHED" }).where(eq(offers.id, id));
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: row.id,
-      type: "CLAIM_CREATED",
-      actorUserId: context.user.id,
-      meta: { fromOffer: id },
-    });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

@@ -19,27 +19,30 @@ export async function POST(request: Request) {
     const context = await requireMember(parsed.data.communityId);
     const db = getDb();
 
-    const tip = (
-      await db
-        .insert(tips)
-        .values({
-          communityId: parsed.data.communityId,
-          fromUserId: context.user.id,
-          body: parsed.data.body,
-          locationHint: parsed.data.locationHint,
-        })
-        .returning({ id: tips.id })
-    )[0];
+    const tip = await db.transaction(async (tx) => {
+      const created = (
+        await tx
+          .insert(tips)
+          .values({
+            communityId: parsed.data.communityId,
+            fromUserId: context.user.id,
+            body: parsed.data.body,
+            locationHint: parsed.data.locationHint,
+          })
+          .returning({ id: tips.id })
+      )[0];
+
+      await tx.insert(events).values({
+        communityId: parsed.data.communityId,
+        entityType: "TIP",
+        entityId: created.id,
+        type: "TIP_RECEIVED",
+        actorUserId: context.user.id,
+      });
+      return created;
+    });
 
     await notifyCoordinators(db, parsed.data.communityId, "TIP_RECEIVED", { tipId: tip.id });
-
-    await db.insert(events).values({
-      communityId: parsed.data.communityId,
-      entityType: "TIP",
-      entityId: tip.id,
-      type: "TIP_RECEIVED",
-      actorUserId: context.user.id,
-    });
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

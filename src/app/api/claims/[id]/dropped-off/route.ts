@@ -24,11 +24,20 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
 
     const now = new Date();
-    await db
-      .update(claims)
-      .set({ status: "COMPLETED", droppedOffAt: now })
-      .where(eq(claims.id, id));
-    await db.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(claims)
+        .set({ status: "COMPLETED", droppedOffAt: now })
+        .where(eq(claims.id, id));
+      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
+      await tx.insert(events).values({
+        communityId: row.communityId,
+        entityType: "CLAIM",
+        entityId: id,
+        type: "CLAIM_DROPPED_OFF",
+        actorUserId: context.user.id,
+      });
+    });
 
     const needer = (await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1))[0];
     const point = row.handoverPointId
@@ -46,14 +55,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
         payload,
       });
     }
-
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "CLAIM",
-      entityId: id,
-      type: "CLAIM_DROPPED_OFF",
-      actorUserId: context.user.id,
-    });
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {

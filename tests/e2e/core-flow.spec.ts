@@ -19,6 +19,7 @@ async function logout(page: Page) {
 }
 
 test("requester, coordinator, and helper complete a request", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "requires a seeded database");
   await login(page, "081111111111");
   await page.goto("/koordinator/antrian");
   const submitted = page.getByRole("listitem").filter({ hasText: "COOKED_MEAL" });

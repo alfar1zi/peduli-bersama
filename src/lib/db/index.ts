@@ -1,6 +1,9 @@
 import "dotenv/config";
-import { neon } from "@neondatabase/serverless";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { Pool as NeonPool } from "@neondatabase/serverless";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
+import { drizzle as drizzleNode } from "drizzle-orm/node-postgres";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { Pool as PgPool } from "pg";
 import * as schema from "./schema";
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -13,7 +16,12 @@ function isNeonHost(url: string): boolean {
   }
 }
 
-export type Database = NeonHttpDatabase<typeof schema>;
+function createDatabase(url: string): Database {
+  if (isNeonHost(url)) {
+    return drizzleNeon(new NeonPool({ connectionString: url }), { schema });
+  }
+  return drizzleNode(new PgPool({ connectionString: url }), { schema });
+}
 
 let cached: Database | undefined;
 

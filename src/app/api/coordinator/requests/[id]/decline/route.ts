@@ -34,18 +34,20 @@ export async function POST(
     const result = transition(row.state, "DECLINE", "COORDINATOR");
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });
 
-    await db
-      .update(requests)
-      .set({ state: result.next, closeOutcome: result.closeOutcome, closedAt: new Date() })
-      .where(eq(requests.id, id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(requests)
+        .set({ state: result.next, closeOutcome: result.closeOutcome, closedAt: new Date() })
+        .where(eq(requests.id, id));
 
-    await db.insert(events).values({
-      communityId: row.communityId,
-      entityType: "REQUEST",
-      entityId: id,
-      type: "REQUEST_DECLINED",
-      actorUserId: context.user.id,
-      meta: { reason: parsed.data.reason },
+      await tx.insert(events).values({
+        communityId: row.communityId,
+        entityType: "REQUEST",
+        entityId: id,
+        type: "REQUEST_DECLINED",
+        actorUserId: context.user.id,
+        meta: { reason: parsed.data.reason },
+      });
     });
 
     return NextResponse.json({ ok: true, state: result.next });
