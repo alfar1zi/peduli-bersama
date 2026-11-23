@@ -85,13 +85,13 @@ export default function NewRequestPage() {
       <form onSubmit={submit} className="mt-8 flex flex-col gap-5" noValidate>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium">{l("category")}</legend>
-          <select aria-label={l("category")} {...register("category")} className="rounded-md border border-neutral-300 px-3 py-2">
+          <select aria-label={l("category")} {...register("category")} className="min-h-11 rounded-md border border-neutral-300 px-3 py-2">
             <option value="STAPLE_FOOD">{cat("STAPLE_FOOD")}</option>
             <option value="COOKED_MEAL">{cat("COOKED_MEAL")}</option>
             <option value="BABY_OR_SPECIAL_FOOD">{cat("BABY_OR_SPECIAL_FOOD")}</option>
           </select>
         </fieldset>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             id="householdSize"
             label={l("householdSize")}

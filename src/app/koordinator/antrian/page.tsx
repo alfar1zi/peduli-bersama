@@ -112,12 +112,12 @@ export default function QueuePage() {
                     value={drafts[item.id] ?? ""}
                     onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
                     placeholder={l("askPlaceholder")}
-                    className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                    className="min-h-11 min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => void askInfo(item.id)}
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-semibold"
+                    className="min-h-11 rounded-md border border-neutral-300 px-3 py-2 text-sm font-semibold"
                   >
                     {a("ask")}
                   </button>

@@ -13,7 +13,7 @@ export function PrimaryButton({
   return (
     <motion.button
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-      className="rounded-md bg-teal-800 px-4 py-3 text-base font-semibold text-white disabled:opacity-60"
+      className="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-3 text-base font-semibold text-white disabled:opacity-60"
       {...props}
     >
       {children}
@@ -36,7 +36,7 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="rounded-md border border-neutral-300 px-3 py-2 text-base"
+        className="min-h-11 rounded-md border border-neutral-300 px-3 py-2 text-base"
         {...props}
       />
       {error ? (

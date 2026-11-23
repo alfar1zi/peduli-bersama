@@ -24,7 +24,7 @@ export default function NeedsPage() {
     <main className="mx-auto max-w-2xl px-6 py-12">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <Link href="/butuh/baru" className="text-sm font-semibold text-teal-800 underline">{a("submitRequest")}</Link>
+        <Link href="/butuh/baru" className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-teal-800 underline">{a("submitRequest")}</Link>
       </div>
       {feed.error ? <p role="alert" className="mt-8 text-sm text-red-700">{t("failed")}</p> : null}
       {feed.isLoading ? <p className="mt-8 text-sm text-neutral-600">{c("loading")}</p> : null}

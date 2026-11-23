@@ -14,16 +14,19 @@
     "login": "Masuk",
     "logout": "Keluar",
     "needs": "Kebutuhan",
-    "newRequest": "Ajukan bantuan",
-    "myRequests": "Permintaan saya",
-    "myHelp": "Bantuan saya",
+    "newRequest": "Ajukan",
+    "myRequests": "Permintaan",
+    "myHelp": "Bantuan",
     "tips": "Tips",
     "offers": "Penawaran",
     "notifications": "Notifikasi",
     "queue": "Antrean",
     "metrics": "Metrik",
     "residentTips": "Tips warga",
-    "invites": "Undangan"
+    "invites": "Undangan",
+    "menu": "Menu",
+    "primary": "Navigasi utama bawah",
+    "coordinator": "Koordinator"
   },
   "labels": {
     "phone": "Nomor telepon",
@@ -205,6 +208,7 @@
     "normal": "Normal",
     "large": "Besar",
     "highContrast": "Kontras tinggi",
-    "open": "Pengaturan tampilan"
+    "open": "Pengaturan tampilan",
+    "close": "Tutup"
   }
 }

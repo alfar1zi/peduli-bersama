@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("display settings persist across a reload", async ({ page }) => {
   await page.goto("/");
-  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Pengaturan tampilan" }).click();
   await page.getByRole("button", { name: "Besar" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-text-size", "large");
   await page.getByRole("checkbox").check();
@@ -15,7 +15,7 @@ test("display settings persist across a reload", async ({ page }) => {
 test("language toggle switches the tagline", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Saling bantu, tanpa malu.")).toBeVisible();
-  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Pengaturan tampilan" }).click();
   await page.getByRole("button", { name: "Bahasa" }).click();
   await expect(page.getByText("Help each other, discreetly.")).toBeVisible();
 });

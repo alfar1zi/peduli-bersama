@@ -2,6 +2,17 @@
 
 :root {
   color-scheme: light;
+  --tabbar-h: 0px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --tabbar-h: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+#main {
+  padding-bottom: var(--tabbar-h);
 }
 
 body {

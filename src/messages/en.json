@@ -14,8 +14,8 @@
     "login": "Sign in",
     "logout": "Sign out",
     "needs": "Needs",
-    "newRequest": "Request help",
-    "myRequests": "My requests",
+    "newRequest": "Request",
+    "myRequests": "Requests",
     "myHelp": "My help",
     "tips": "Tips",
     "offers": "Offers",
@@ -23,7 +23,10 @@
     "queue": "Queue",
     "metrics": "Metrics",
     "residentTips": "Resident tips",
-    "invites": "Invites"
+    "invites": "Invites",
+    "menu": "Menu",
+    "primary": "Bottom navigation",
+    "coordinator": "Coordinator"
   },
   "labels": {
     "phone": "Phone number",
@@ -205,6 +208,7 @@
     "normal": "Normal",
     "large": "Large",
     "highContrast": "High contrast",
-    "open": "Display settings"
+    "open": "Display settings",
+    "close": "Close"
   }
 }
