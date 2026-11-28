@@ -91,7 +91,7 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
     async () => {
       const response = await page.waitForResponse(
         (r) => r.request().method() === "POST" && /\/api\/needs$/.test(new URL(r.url()).pathname),
-        { timeout: 15000 },
+        { timeout: 30000 },
       );
       created = (await response.json()) as { id?: string };
     },

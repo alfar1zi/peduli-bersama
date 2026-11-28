@@ -27,7 +27,7 @@ const action = cva(
       },
       size: {
         md: "min-h-12 px-5",
-        lg: "min-h-[52px] px-5",
+        lg: "min-h-[48px] px-5",
       },
     },
     defaultVariants: { tone: "primary", size: "md" },
