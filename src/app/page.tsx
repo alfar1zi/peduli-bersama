@@ -42,7 +42,7 @@ export default function EntryPage() {
   }, [ready, me.isLoading, me.data, router]);
 
   return (
-    <main className="splash-screen">
+    <main className="splash-screen ramp">
       <h1 className="sr-only">PeduliBersama</h1>
 
       {/* Top-left: two soft lime bands, wider at the corner and thinning out. */}

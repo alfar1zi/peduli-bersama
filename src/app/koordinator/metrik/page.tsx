@@ -25,36 +25,6 @@ interface Metrics {
 
 const PERIODS = [7, 30, 90] as const;
 
-const PERIOD_LABEL: Record<number, string> = {
-  7: "7 hari terakhir",
-  30: "30 hari terakhir",
-  90: "90 hari terakhir",
-};
-
-const CATEGORY_LABEL: Record<string, string> = {
-  STAPLE_FOOD: "Sembako",
-  COOKED_MEAL: "Makanan matang",
-  BABY_OR_SPECIAL_FOOD: "Bayi / khusus",
-};
-
-const ACT_LABEL: Record<string, string> = {
-  REQUEST_CREATED: "Permintaan baru",
-  REQUEST_VERIFIED: "Permintaan disetujui",
-  REQUEST_CLOSED: "Permintaan selesai",
-  REQUEST_DECLINED: "Permintaan ditolak",
-  REQUEST_CANCELLED: "Permintaan dibatalkan",
-  REQUEST_EXPIRED: "Permintaan kedaluwarsa",
-  REQUEST_DELIVERED: "Bantuan diterima",
-  CLAIM_CREATED: "Bantuan diklaim",
-  CLAIM_RELEASED: "Bantuan dilepas",
-  CLAIM_DROPPED_OFF: "Barang dititipkan",
-  CLAIM_EXPIRED: "Bantuan kedaluwarsa",
-  CLAIM_BLOCKED_DUPLICATE: "Klaim ganda dicegah",
-  TIP_RECEIVED: "Laporan warga masuk",
-  ASK_INFO: "Pertanyaan diajukan",
-  ANSWER_INFO: "Pertanyaan dijawab",
-};
-
 function growth(current: number, previous: number) {
   // A percentage on a tiny base reads as a claim, not a fact.
   if (previous < 5) return null;
@@ -121,7 +91,7 @@ export default function MetricsPage() {
           <span className="metrics-period-icon" aria-hidden="true" />
           <span className="metrics-period-copy">
             <span>{t("period")}</span>
-            <strong>{PERIOD_LABEL[period]}</strong>
+            <strong>{t(`period${period}` as "period7")}</strong>
           </span>
           <select
             className="metrics-period-select"
@@ -130,7 +100,7 @@ export default function MetricsPage() {
             onChange={(event) => setPeriod(Number(event.target.value))}
           >
             {PERIODS.map((value) => (
-              <option key={value} value={value}>{PERIOD_LABEL[value]}</option>
+              <option key={value} value={value}>{t(`period${value}` as "period7")}</option>
             ))}
           </select>
           <span className="metrics-period-chevron" aria-hidden="true" />
@@ -191,7 +161,7 @@ export default function MetricsPage() {
                       {dist.items.map((item) => (
                         <li key={item.key}>
                           <i style={{ background: item.color }} aria-hidden="true" />
-                          {CATEGORY_LABEL[item.key]}
+                          {t(`category${item.key}` as "categorySTAPLE_FOOD")}
                           <strong>{Math.round((item.value / dist.total) * 100)}%</strong>
                         </li>
                       ))}
@@ -220,7 +190,7 @@ export default function MetricsPage() {
                         <span className={`metrics-activity-glyph ${item.type === "REQUEST_VERIFIED" || item.type === "REQUEST_CLOSED" ? "check" : item.type === "CLAIM_CREATED" ? "handshake" : "box"}`} />
                       </span>
                       <span className="metrics-activity-copy">
-                        <strong className="metrics-activity-status">{ACT_LABEL[item.type] ?? t("noActivity")}</strong>
+                        <strong className="metrics-activity-status">{t(`act${item.type}` as "actREQUEST_CREATED")}</strong>
                       </span>
                       <time>{agoLabel(item.at, t as never)}</time>
                     </li>

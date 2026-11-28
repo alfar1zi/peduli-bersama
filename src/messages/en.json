@@ -126,7 +126,7 @@
     },
     "newRequest": {
       "title": "Request help",
-      "privacy": "Only the coordinator sees who you are and your private note.",
+      "privacy": "Phone numbers are stored as a hash, not plain text.",
       "assisted": "I am requesting for someone else",
       "consent": "Consent has been recorded",
       "noCommunity": "Community is not available yet.",
@@ -230,7 +230,17 @@
       "growth": "+{count}%",
       "weekAgo3": "3 weeks ago",
       "weekNow": "This week",
-      "demoNote": "Numbers on this page come from sample data."
+      "demoNote": "Numbers on this page come from sample data.",
+      "actREQUEST_DECLINED": "Request declined",
+      "actREQUEST_CANCELLED": "Request cancelled",
+      "actREQUEST_EXPIRED": "Request expired",
+      "actREQUEST_DELIVERED": "Help received",
+      "actCLAIM_RELEASED": "Help released",
+      "actCLAIM_EXPIRED": "Help expired",
+      "actCLAIM_BLOCKED_DUPLICATE": "Duplicate claim blocked",
+      "actTIP_RECEIVED": "Resident tip received",
+      "actASK_INFO": "Info requested",
+      "actANSWER_INFO": "Info answered"
     },
     "coordinatorTips": {
       "title": "Incoming reports",
@@ -242,13 +252,13 @@
     },
     "invites": {
       "title": "Invite member",
-      "privacy": "Phone numbers are stored as hashes. No SMS is sent.",
+      "privacy": "Phone numbers are stored as a hash, not plain text.",
       "done": "Invite created.",
       "failed": "Invite could not be created.",
       "pageTitle": "Invite Members",
       "pageSubtitle": "Invite neighbours to join and help each other in the community.",
       "inviteTitle": "Invite a resident",
-      "inviteHelp": "The phone number is stored as a hash. No SMS is sent.",
+      "inviteHelp": "Phone numbers are stored as a hash, not plain text.",
       "membersTitle": "Community members",
       "membersUnit": "members",
       "activityTitle": "Invite activity",
@@ -288,10 +298,11 @@
       "registeredNote": "Enter the number your coordinator registered. If it is not registered yet, contact your community coordinator."
     },
     "verify": {
-      "title": "Enter the code",
-      "help": "Six-digit code for {phone}.",
-      "demo": "Code:",
-      "failed": "Wrong, expired, or unregistered code."
+      "title": "Demo sign in",
+      "help": "For {phone}. Use code 000000 to continue.",
+      "demo": "Demo code:",
+      "failed": "Wrong code or unregistered number.",
+      "backToLogin": "Back to sign in"
     },
     "pending": {
       "membershipTitle": "Membership waiting for approval",
@@ -357,15 +368,15 @@
       "people": "{count} people",
       "days": "{count} days",
       "noteSUBMITTED": "Your request is being reviewed by the Coordinator.",
-      "noteNEEDS_INFO": "Coordinator meminta informasi tambahan.",
+      "noteNEEDS_INFO": "The coordinator requested more information.",
       "noteVERIFIED": "Waiting for a neighbour who can help.",
-      "noteCLAIMED": "Seorang tetangga sedang membantu permintaan ini.",
-      "noteHANDED_OVER": "Barang sudah dititipkan. Silakan konfirmasi penerimaan.",
-      "noteDELIVERED": "Bantuan sudah diterima.",
-      "noteCLOSED": "Permintaan selesai.",
-      "noteDECLINED": "Pengajuan tidak disetujui Coordinator.",
-      "noteCANCELLED": "Pengajuan dibatalkan.",
-      "noteEXPIRED": "Permintaan kedaluwarsa.",
+      "noteCLAIMED": "A neighbour is helping with this request.",
+      "noteHANDED_OVER": "The item has been dropped off. Please confirm receipt.",
+      "noteDELIVERED": "The help has been received.",
+      "noteCLOSED": "This request is complete.",
+      "noteDECLINED": "The coordinator did not approve this request.",
+      "noteCANCELLED": "You cancelled this request.",
+      "noteEXPIRED": "This request has expired.",
       "statusWaiting": "Awaiting review"
     },
     "detail": {
@@ -416,7 +427,7 @@
     },
     "tips": {
       "title": "Private report",
-      "privacy": "Only the coordinator sees this report. No public card is created.",
+      "privacy": "Phone numbers are stored as a hash, not plain text.",
       "done": "Report sent.",
       "failed": "Report could not be sent.",
       "tooShort": "Write something",
@@ -455,7 +466,8 @@
       "tooLarge": "{name} is larger than 10 MB.",
       "failed": "The application could not be sent. Try again.",
       "submit": "Send the application",
-      "submitting": "Sending the application"
+      "submitting": "Sending the application",
+      "changeRole": "Switch role"
     },
     "redeem": {
       "title": "Community invite",
@@ -488,7 +500,7 @@
     "tagline": "Caring, sharing and growing stronger together.",
     "askCta": "Ask for help",
     "helpCta": "Help a neighbour",
-    "privacy": "Only the coordinator knows your name and address",
+    "privacy": "Phone numbers are stored as a hash, not plain text.",
     "seeAll": "See all",
     "record": "Your help record",
     "recordEmpty": "No requests yet",

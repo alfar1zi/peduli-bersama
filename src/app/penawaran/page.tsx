@@ -192,7 +192,6 @@ export default function OffersPage() {
       <div className="offer-body">
         {error ? <Notice>{error}</Notice> : null}
         {notice ? <p className="offer-notice" role="status">{notice}</p> : null}
-        {error ? <Notice>{error}</Notice> : null}
 
         {!offers.error && visible.length === 0 ? (
           <div className="offer-empty">{t("emptyTab")}</div>
@@ -231,10 +230,6 @@ export default function OffersPage() {
 
                     {offer.isOwner && offer.status === "OPEN" ? (
                       <div className="offer-actions">
-                        <button type="button" className="offer-action edit" onClick={() => setModalOpen(true)}>
-                          <span className="offer-action-icon pencil" aria-hidden="true" />
-                          {t("edit")}
-                        </button>
                         <button type="button" className="offer-action cancel" onClick={() => void cancelOffer(offer.id)}>
                           <span className="offer-action-icon trash" aria-hidden="true" />
                           {t("cancel")}

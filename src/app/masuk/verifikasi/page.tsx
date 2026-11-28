@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -40,9 +40,16 @@ export default function VerifyPage() {
   }, []);
   const readStore = (key: string) => () => sessionStorage.getItem(key) ?? "";
   const phone = useSyncExternalStore(subscribe, readStore("pb_phone"), () => "");
-  const demoCode = useSyncExternalStore(subscribe, readStore("pb_demo_code"), () => "");
+
+  // A deep link or a Back press can land here with no phone in sessionStorage.
+  // There is nothing to verify in that state, so return to the entry point.
+  const [navigating, setNavigating] = useState(false);
+  useEffect(() => {
+    if (!phone && !navigating) router.replace("/masuk");
+  }, [phone, navigating, router]);
 
   const submit = handleSubmit(async ({ code }) => {
+    setNavigating(true);
     setServerError("");
     const result = await signIn("credentials", { phone, code, redirect: false });
     if (result?.error) {
@@ -57,7 +64,6 @@ export default function VerifyPage() {
       const active = me?.communities?.some((item) => item.status === "ACTIVE") ?? false;
       // A consumed code must not survive a Back press into this screen.
       sessionStorage.removeItem("pb_phone");
-      sessionStorage.removeItem("pb_demo_code");
       sessionStorage.removeItem("pb_role");
       router.replace(active ? "/dashboard" : "/menunggu-persetujuan");
     } catch {
@@ -111,30 +117,6 @@ export default function VerifyPage() {
           <h1 className="auth-title">{t("title")}</h1>
           <p className="auth-help">{t("help", { phone })}</p>
 
-          {demoCode ? (
-            <div className="auth-note">
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="mt-0.5 size-[18px] shrink-0 text-[#0b6628]"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-              </svg>
-              <p>
-                {t("demo")}{" "}
-                <strong className="font-mono text-[15px] tracking-[0.12em]">{demoCode}</strong>
-              </p>
-            </div>
-          ) : null}
-
           <form onSubmit={submit} className="auth-card" noValidate>
             <label htmlFor="code" className="auth-label">
               {l("code")}
@@ -176,8 +158,11 @@ export default function VerifyPage() {
             <button type="submit" className="auth-submit" disabled={isSubmitting}>
               {isSubmitting ? a("checking") : a("verify")}
             </button>
-
           </form>
+
+          <button type="button" className="auth-change" onClick={() => router.push("/masuk")}>
+            {t("backToLogin")}
+          </button>
         </div>
       </div>
     </main>

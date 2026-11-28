@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { encryptPhone, normalizePhone } from "../src/lib/auth/crypto";
 import { DEMO_CONTACTS, demoPhoneHash } from "../src/lib/demo";
-import { and, eq, ilike } from "drizzle-orm";
+import { and, eq, ilike, or } from "drizzle-orm";
 import * as schema from "../src/lib/db/schema";
 
 const url = process.env.DATABASE_URL;
@@ -74,6 +74,14 @@ async function cleanLegacyOfferLabels() {
     .update(schema.offers)
     .set({ summary: "Paket sembako" })
     .where(ilike(schema.offers.summary, "%uji foto%"));
+  await db
+    .update(schema.requests)
+    .set({ privateNote: "Kebutuhan keluarga, mohon ditinjau." })
+    .where(or(ilike(schema.requests.privateNote, "%uji%"), ilike(schema.requests.privateNote, "%simulasi%")));
+  await db
+    .update(schema.tips)
+    .set({ body: "Gotong royong berjalan lancar." })
+    .where(or(ilike(schema.tips.body, "%uji%"), ilike(schema.tips.body, "%simulasi%")));
 }
 
 /**

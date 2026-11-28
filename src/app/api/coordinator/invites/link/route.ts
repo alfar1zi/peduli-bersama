@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api";
 import { requireCoordinator } from "@/lib/auth/guards";
+import { allow } from "@/lib/auth/rate-limit";
 import { hashSessionToken, newSessionToken } from "@/lib/auth/crypto";
 import { getDb } from "@/lib/db";
 import { invites } from "@/lib/db/schema";
@@ -21,6 +22,9 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
     const context = await requireCoordinator(parsed.data.communityId);
 
+    if (!allow(`invite-link:${context.user.id}`, 10, 15 * 60 * 1000)) {
+      return NextResponse.json({ error: "TOO_MANY_ATTEMPTS" }, { status: 429 });
+    }
     const token = newSessionToken();
     await getDb().insert(invites).values({
       communityId: parsed.data.communityId,

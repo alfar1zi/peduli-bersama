@@ -14,8 +14,8 @@ import {
  *
  * Approval has to do real work, or the pending screen is a lie: it creates the
  * community the applicant named, makes or reuses the user for that phone, and
- * writes an ACTIVE coordinator membership. All three in one transaction, so a
- * half-approved state cannot exist.
+ * writes an ACTIVE coordinator membership. The status claim and all side
+ * effects share one transaction, so a half-approved state cannot exist.
  *
  * Guarded like the job runner: a shared secret, not a session, because the
  * approver is not an app user yet.
@@ -44,30 +44,22 @@ export async function POST(
     return NextResponse.json({ error: "ALREADY_DECIDED", status: row.status }, { status: 409 });
   }
 
-  // Claim the decision atomically: only one request can flip SUBMITTED to the
-  // final status. A conditional update is the lock here, no enum change needed.
   const finalStatus = body.decision === "REJECT" ? "REJECTED" : "APPROVED";
-  const claimed = await db
-    .update(coordinatorApplications)
-    .set({ status: finalStatus })
-    .where(and(eq(coordinatorApplications.id, id), eq(coordinatorApplications.status, "SUBMITTED")))
-    .returning({ id: coordinatorApplications.id });
-  if (claimed.length === 0) {
-    return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
-  }
-
-  if (body.decision === "REJECT") {
-    await db
-      .update(coordinatorApplications)
-      .set({ status: "REJECTED" })
-      .where(eq(coordinatorApplications.id, id));
-    return NextResponse.json({ status: "REJECTED" });
-  }
-
-  const phone = decryptPhone(row.phoneEnc);
-  const phoneHash = hashPhone(phone);
+  const phone = body.decision === "REJECT" ? null : decryptPhone(row.phoneEnc);
+  const phoneHash = phone ? hashPhone(phone) : null;
 
   const result = await db.transaction(async (tx) => {
+    // Claim the decision atomically: only one request can flip SUBMITTED to
+    // the final status. A conditional update is the lock here, no enum change.
+    const claimed = await tx
+      .update(coordinatorApplications)
+      .set({ status: finalStatus })
+      .where(and(eq(coordinatorApplications.id, id), eq(coordinatorApplications.status, "SUBMITTED")))
+      .returning({ id: coordinatorApplications.id });
+    if (claimed.length === 0) return null;
+
+    if (!phone || !phoneHash) return { status: "REJECTED" as const };
+
     const [community] = await tx
       .insert(communities)
       .values({ name: row.communityName, type: "RT_RW", settings: {} })
@@ -102,13 +94,11 @@ export async function POST(
       status: "ACTIVE",
     });
 
-    await tx
-      .update(coordinatorApplications)
-      .set({ status: "APPROVED" })
-      .where(eq(coordinatorApplications.id, id));
-
-    return { communityId: community.id, userId: user.id };
+    return { status: "APPROVED" as const, communityId: community.id, userId: user.id };
   });
 
-  return NextResponse.json({ status: "APPROVED", ...result });
+  if (!result) return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
+  if (result.status === "REJECTED") return NextResponse.json({ status: "REJECTED" });
+  const { status, ...rest } = result;
+  return NextResponse.json({ status, ...rest });
 }

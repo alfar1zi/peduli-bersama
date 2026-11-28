@@ -9,6 +9,13 @@ import { claims, events, memberships, needers, notifications, offers, requests }
 
 const schema = z.object({ requestId: z.uuid() });
 
+class AlreadyDecidedError extends Error {
+  constructor() {
+    super("ALREADY_DECIDED");
+    this.name = "AlreadyDecidedError";
+  }
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
@@ -65,14 +72,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     try {
       await db.transaction(async (tx) => {
+        const matched = await tx
+          .update(offers)
+          .set({ status: "MATCHED" })
+          .where(and(eq(offers.id, id), eq(offers.status, "OPEN")))
+          .returning({ id: offers.id });
+        if (matched.length === 0) throw new AlreadyDecidedError();
         await tx.insert(claims).values({
           requestId: row.id,
           helperUserId: offer.userId,
           status: "ACTIVE",
           expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         });
-        await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
-        await tx.update(offers).set({ status: "MATCHED" }).where(eq(offers.id, id));
+        const updated = await tx
+          .update(requests)
+          .set({ state: decision.next })
+          .where(and(eq(requests.id, row.id), eq(requests.state, row.state)))
+          .returning({ id: requests.id });
+        if (updated.length === 0) throw new AlreadyDecidedError();
         await tx.insert(events).values({
           communityId: row.communityId,
           entityType: "REQUEST",
@@ -102,6 +119,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           actorUserId: context.user.id,
         });
         return NextResponse.json({ error: "ALREADY_HELPED" }, { status: 409 });
+      }
+      if (error instanceof AlreadyDecidedError) {
+        return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
       }
       throw error;
     }
