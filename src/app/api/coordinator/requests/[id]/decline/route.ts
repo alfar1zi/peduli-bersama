@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api";
@@ -7,8 +7,14 @@ import { transition } from "@/lib/domain/requestMachine";
 import { getDb } from "@/lib/db";
 import { events, requests } from "@/lib/db/schema";
 
-const schema = z.object({ reason: z.string().min(1).max(500) });
+class AlreadyDecidedError extends Error {
+  constructor() {
+    super("ALREADY_DECIDED");
+    this.name = "AlreadyDecidedError";
+  }
+}
 
+const schema = z.object({ reason: z.string().min(1).max(500) });
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -35,10 +41,12 @@ export async function POST(
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });
 
     await db.transaction(async (tx) => {
-      await tx
+      const claimed = await tx
         .update(requests)
         .set({ state: result.next, closeOutcome: result.closeOutcome, closedAt: new Date() })
-        .where(eq(requests.id, id));
+        .where(and(eq(requests.id, id), eq(requests.state, row.state)))
+        .returning({ id: requests.id });
+      if (claimed.length === 0) throw new AlreadyDecidedError();
 
       await tx.insert(events).values({
         communityId: row.communityId,
@@ -52,6 +60,9 @@ export async function POST(
 
     return NextResponse.json({ ok: true, state: result.next });
   } catch (error) {
+    if (error instanceof AlreadyDecidedError) {
+      return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
+    }
     return handleApiError(error);
   }
 }

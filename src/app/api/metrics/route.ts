@@ -21,7 +21,13 @@ export async function GET(request: Request) {
 
     const db = getDb();
     const requestRows = await db.select().from(requests).where(eq(requests.communityId, communityId));
-    const claimRows = await db.select().from(claims);
+    // Claims have no community column. Join through their requests so metrics
+    // never count helpers from another community.
+    const claimRows = await db
+      .select({ id: claims.id, requestId: claims.requestId, status: claims.status, droppedOffAt: claims.droppedOffAt })
+      .from(claims)
+      .innerJoin(requests, eq(claims.requestId, requests.id))
+      .where(eq(requests.communityId, communityId));
     const eventRows = await db.select().from(events).where(eq(events.communityId, communityId));
 
     const requestMetrics = attachDropOffTimes(

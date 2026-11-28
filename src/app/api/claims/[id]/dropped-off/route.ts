@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { AuthError, requireUser } from "@/lib/auth/guards";
@@ -6,6 +6,13 @@ import { transition } from "@/lib/domain/requestMachine";
 import { notifyCoordinators } from "@/lib/domain/notifications";
 import { getDb } from "@/lib/db";
 import { claims, events, handoverPoints, needers, notifications, requests } from "@/lib/db/schema";
+
+class AlreadyDecidedError extends Error {
+  constructor() {
+    super("ALREADY_DECIDED");
+    this.name = "AlreadyDecidedError";
+  }
+}
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -31,11 +38,18 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
     const now = new Date();
     await db.transaction(async (tx) => {
-      await tx
+      const dropped = await tx
         .update(claims)
         .set({ status: "COMPLETED", droppedOffAt: now })
-        .where(eq(claims.id, id));
-      await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, row.id));
+        .where(and(eq(claims.id, id), eq(claims.status, "ACTIVE")))
+        .returning({ id: claims.id });
+      if (dropped.length === 0) throw new AlreadyDecidedError();
+      const claimed = await tx
+        .update(requests)
+        .set({ state: decision.next })
+        .where(and(eq(requests.id, row.id), eq(requests.state, row.state)))
+        .returning({ id: requests.id });
+      if (claimed.length === 0) throw new AlreadyDecidedError();
       await tx.insert(events).values({
         communityId: row.communityId,
         entityType: "CLAIM",
@@ -58,6 +72,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
     return NextResponse.json({ ok: true, state: decision.next });
   } catch (error) {
+    if (error instanceof AlreadyDecidedError) {
+      return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
+    }
     return handleApiError(error);
   }
 }

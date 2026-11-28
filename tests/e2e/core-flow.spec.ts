@@ -18,10 +18,9 @@ async function login(page: Page, phone: string) {
   await page.getByLabel("Nomor WhatsApp").fill(phone);
   await page.getByRole("button", { name: "Kirim kode OTP" }).click();
   await expect(page).toHaveURL(/\/masuk\/verifikasi/);
-  const demoLine = page.getByText(/^Kode:/);
-  await expect(demoLine).toBeVisible();
-  const code = (await demoLine.locator("span, strong").textContent())?.trim() ?? "";
-  await page.getByLabel("Kode akses").fill(code);
+  // Demo builds sign in with the fixed quick-login code; OTP delivery is a
+  // future feature, so the verification screen no longer prints a random code.
+  await page.getByLabel("Kode akses").fill("000000");
   await page.getByRole("button", { name: "Verifikasi" }).click();
   // The credential exchange plus the session cookie round trip is slower than a
   // page navigation, and the dev server is compiling under a full suite run.

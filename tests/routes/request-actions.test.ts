@@ -84,11 +84,20 @@ function createDb() {
       }),
     }),
     update: (table: unknown) => ({
-      set: (values: Record<string, unknown>) => ({
-        where: async () => {
-          for (const row of rows(table)) Object.assign(row, values);
-        },
-      }),
+      set: (values: Record<string, unknown>) => {
+        const apply = () => {
+          const changed = rows(table);
+          for (const row of changed) Object.assign(row, values);
+          return changed;
+        };
+        const result = {
+          where: () => result,
+          returning: async () => apply(),
+          then: (resolve: (rows: Record<string, unknown>[]) => unknown, reject?: (error: unknown) => unknown) =>
+            Promise.resolve(apply()).then(resolve, reject),
+        };
+        return result;
+      },
     }),
   };
   return {

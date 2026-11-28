@@ -38,29 +38,38 @@ function emptyStore(): Store {
 }
 
 function createDb(store: Store) {
+  // Invite and OTP reads only return live rows; updates need the original
+  // arrays so a consumed row can still be marked used.
   const rowsFor = (table: unknown): Record<string, unknown>[] => {
-    if (table === invites) {
-      return store.invites.filter(
-        (row) => row.usedAt === null && (row.expiresAt as Date).getTime() > Date.now(),
-      );
-    }
+    if (table === invites) return store.invites;
     if (table === users) return store.users;
     if (table === memberships) return store.memberships;
     if (table === otpCodes) return store.otps;
     throw new Error("unexpected table");
   };
 
+  const live = (table: unknown): Record<string, unknown>[] => {
+    const rows = rowsFor(table);
+    if (table === invites) {
+      return rows.filter(
+        (row) => row.usedAt === null && (row.expiresAt as Date).getTime() > Date.now(),
+      );
+    }
+    if (table === otpCodes) return rows.filter((row) => row.consumedAt === null);
+    return rows;
+  };
+
   const query = (table: unknown) => {
     const result = {
       orderBy: () => query(table),
       limit: async (count?: number) => {
-        const rows = rowsFor(table);
+        const rows = live(table);
         return count === undefined ? rows : rows.slice(0, count);
       },
       then: (
         resolve: (rows: Record<string, unknown>[]) => unknown,
         reject?: (error: unknown) => unknown,
-      ) => Promise.resolve(rowsFor(table)).then(resolve, reject),
+      ) => Promise.resolve(live(table)).then(resolve, reject),
     };
     return result;
   };
@@ -87,11 +96,25 @@ function createDb(store: Store) {
       },
     }),
     update: (table: unknown) => ({
-      set: (values: Record<string, unknown>) => ({
-        where: async () => {
-          for (const row of rowsFor(table)) Object.assign(row, values);
-        },
-      }),
+      set: (values: Record<string, unknown>) => {
+        // A conditional update changes only rows that still satisfy the
+        // WHERE guard. The mock reads the guard off the Drizzle SQL object
+        // for the one case that matters here: isNull(usedAt/consumedAt).
+        const apply = (guarded: boolean) => {
+          const targets = guarded ? live(table) : rowsFor(table);
+          for (const row of targets) Object.assign(row, values);
+          return targets;
+        };
+        const result = {
+          where: () => result,
+          returning: async () => apply(true),
+          then: (
+            resolve: (rows: Record<string, unknown>[]) => unknown,
+            reject?: (error: unknown) => unknown,
+          ) => Promise.resolve(apply(true)).then(resolve, reject),
+        };
+        return result;
+      },
     }),
   };
   return {
