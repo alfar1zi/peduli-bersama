@@ -1,0 +1,1 @@
+ALTER TYPE "public"."urgency" ADD VALUE 'IMPORTANT' BEFORE 'URGENT';
