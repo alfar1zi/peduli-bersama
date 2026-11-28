@@ -1,14 +1,26 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { AccessibilityControls } from "@/components/accessibility-controls";
+import { SWRConfig } from "swr";
 import { AppNav } from "@/components/app-nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "PeduliBersama",
-  description: "Discreet mutual aid for local communities",
+  description: "Bantuan tetangga yang tenang dan menjaga privasi.",
+  applicationName: "PeduliBersama",
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F0D" },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -19,18 +31,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider locale={locale} messages={messages}>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-forest-700 focus:px-4 focus:py-3 focus:font-bold focus:text-white"
           >
             {t("skipNav")}
           </a>
           <AppNav />
-          <AccessibilityControls />
-          {process.env.DEMO_MODE === "true" ? (
-            <aside aria-label={t("demoData")} className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
-              {t("demoData")}
-            </aside>
-          ) : null}
-          <div id="main">{children}</div>
+          <div id="main">
+            <SWRConfig value={{ revalidateOnFocus: false, revalidateIfStale: true, dedupingInterval: 1000 }}>
+              {children}
+            </SWRConfig>
+          </div>
         </NextIntlClientProvider>
       </body>
     </html>

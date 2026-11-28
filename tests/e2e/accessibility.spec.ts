@@ -2,10 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const publicRoutes = [
-  "/",
+  "/menunggu-persetujuan",
   "/masuk",
   "/masuk/verifikasi",
-  "/menunggu-persetujuan",
   "/butuh",
   "/butuh/baru",
   "/permintaan-saya",
@@ -29,7 +28,7 @@ for (const route of publicRoutes) {
 }
 
 test("skip link is reachable by keyboard and moves focus to main", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/menunggu-persetujuan");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Lewati navigasi" });
   await expect(skip).toBeFocused();
@@ -39,7 +38,7 @@ test("skip link is reachable by keyboard and moves focus to main", async ({ page
 
 test("reduced motion keeps content visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/masuk");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("Saling bantu, tanpa malu.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Warga/ })).toBeVisible();
 });

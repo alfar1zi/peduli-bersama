@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="tag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#168D42"/><stop offset="1" stop-color="#005F31"/></linearGradient></defs>
+<path d="M70 225 L225 70 Q239 56 259 56 L414 56 Q456 56 456 98 L456 253 Q456 273 442 287 L287 442 Q258 471 229 442 L70 283 Q41 254 70 225Z" fill="url(#tag)"/>
+<circle cx="348" cy="164" r="35" fill="#E8F7EC"/>
+</svg>

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import useSWR from "swr";
-import { ActionButton } from "@/components/action-button";
+import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher } from "@/lib/client/fetcher";
 
 interface Notification {
@@ -14,36 +14,65 @@ interface Notification {
   payload: { requestId?: string };
 }
 
+const KNOWN_TYPES = [
+  "ITEMS_WAITING", "ITEMS_WAITING_FOR_DELIVERY", "SOMEONE_HELPING", "INFO_ANSWERED", "TIP_RECEIVED",
+  "INFO_REQUESTED", "DELIVERED", "REQUEST_SUBMITTED", "REQUEST_VERIFIED", "CLAIM_CREATED", "CLAIM_RELEASED",
+  "CLAIM_DROPPED_OFF", "CLAIM_EXPIRED", "REQUEST_CLOSED",
+] as const;
+
 export default function NotificationsPage() {
   const t = useTranslations("pages.notifications");
   const c = useTranslations("common");
-  const a = useTranslations("actions");
+  const notif = useTranslations("notifType");
+  const labels = useNeedCardLabels();
   const notifications = useSWR<{ items: Notification[]; unreadCount: number }>("/api/notifications", fetcher);
+  const items = notifications.data?.items ?? [];
+
+  async function markAllRead() {
+    const unread = (notifications.data?.items ?? []).filter((item) => !item.readAt);
+    const results = await Promise.all(unread.map((item) =>
+      fetch(`/api/notifications/${item.id}/read`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+      }),
+    ));
+    if (results.every((response) => response.ok)) await notifications.mutate();
+  }
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {notifications.data ? (
-        <p className="mt-2 text-sm text-neutral-600">{t("unread", { count: notifications.data.unreadCount })}</p>
-      ) : null}
-      <ul className="mt-8 flex flex-col gap-4">
-        {notifications.data?.items.map((item) => (
-          <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
-            <p className="text-sm font-medium">{item.type.replaceAll("_", " ")}</p>
-            <p className="mt-1 text-xs text-neutral-500">{item.createdAt}</p>
-            {item.payload.requestId ? (
-              <Link href={`/permintaan/${item.payload.requestId}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
-                {c("detail")}
-              </Link>
-            ) : null}
-            {!item.readAt ? (
-              <div className="mt-3 max-w-xs">
-                <ActionButton url={`/api/notifications/${item.id}/read`} label={a("markRead")} onDone={() => notifications.mutate()} />
-              </div>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+    <main className="notifications-page">
+      <header className="flow-header">
+        <h1>{t("title")}</h1>
+        <p>{t("unread", { count: notifications.data?.unreadCount ?? 0 })}</p>
+        {(notifications.data?.unreadCount ?? 0) > 0 ? (
+          <button type="button" className="flow-action ghost notif-mark-all" onClick={() => void markAllRead()}>
+            {t("markAllRead")}
+          </button>
+        ) : null}
+      </header>
+      <div className="flow-body">
+        {notifications.data && items.length === 0 ? (
+          <div className="flow-empty"><p>{c("empty")}</p><p>{t("emptyHint")}</p></div>
+        ) : null}
+        <ul className="flow-list">
+          {items.map((item) => {
+            const known = (KNOWN_TYPES as readonly string[]).includes(item.type);
+            return (
+              <li key={item.id} className={`flow-card notif-card${item.readAt ? "" : " unread"}`}>
+                <span className="notif-dot" aria-hidden="true" />
+                <div className="notif-content">
+                  <p className="notif-text">{known ? notif(item.type) : t("new")}</p>
+                  <time className="flow-time">{labels.dateText(item.createdAt)}</time>
+                  <div className="flow-actions">
+                    {item.payload.requestId ? (
+                      <Link href={`/permintaan/${item.payload.requestId}`} className="flow-action quiet">{c("detail")}</Link>
+                    ) : null}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </main>
   );
 }

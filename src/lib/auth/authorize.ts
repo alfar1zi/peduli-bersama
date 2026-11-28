@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { encryptPhone, hashPhone, normalizePhone } from "@/lib/auth/crypto";
 import { canRequestOtp, loadLoginContext } from "@/lib/auth/login";
@@ -29,7 +29,7 @@ export async function authorizeCredentials(raw: unknown): Promise<AuthorizedUser
     await db
       .select()
       .from(otpCodes)
-      .where(eq(otpCodes.phoneHash, phoneHash))
+      .where(and(eq(otpCodes.phoneHash, phoneHash), eq(otpCodes.kind, "LOGIN")))
       .orderBy(desc(otpCodes.createdAt))
       .limit(1)
   )[0];

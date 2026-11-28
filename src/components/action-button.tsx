@@ -1,16 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Notice, PrimaryButton } from "./ui";
+import { Action } from "./action";
+import { Notice } from "./ui";
 
 interface Props {
   url: string;
   label: string;
+  tone?: "primary" | "quiet" | "bare";
   body?: Record<string, unknown>;
+  /** Optional asset shown before the label, e.g. a handshake for offering help. */
+  icon?: string;
   onDone: () => void;
 }
 
-export function ActionButton({ url, label, body, onDone }: Props) {
+/** A POST that reports its own failure, so a screen never guesses. */
+export function ActionButton({ url, label, tone = "primary", body, icon, onDone }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,10 +41,17 @@ export function ActionButton({ url, label, body, onDone }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <PrimaryButton type="button" onClick={run} disabled={busy}>
+    <div className="flex flex-col gap-1.5">
+      <Action type="button" tone={tone} onClick={run} disabled={busy}>
+        {icon ? (
+          <span
+            className="action-button-icon"
+            style={{ backgroundImage: `url(${icon})` }}
+            aria-hidden="true"
+          />
+        ) : null}
         {busy ? "Memproses" : label}
-      </PrimaryButton>
+      </Action>
       {error ? <Notice>{error}</Notice> : null}
     </div>
   );

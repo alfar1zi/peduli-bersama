@@ -5,8 +5,10 @@ import { getDb } from "@/lib/db";
 import { claims, events, requests } from "@/lib/db/schema";
 
 export async function POST(request: Request) {
-  const secret = process.env.JOBS_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  // Vercel Cron sends CRON_SECRET; local and existing setups use JOBS_SECRET.
+  const secrets = [process.env.CRON_SECRET, process.env.JOBS_SECRET].filter(Boolean);
+  const authHeader = request.headers.get("authorization");
+  if (secrets.length === 0 || !secrets.some((secret) => authHeader === `Bearer ${secret}`)) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
 
@@ -63,3 +65,6 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ expiredClaims: staleClaims.length, expiredRequests: staleRequests.length });
 }
+
+// Vercel Cron invokes GET; local callers use POST.
+export const GET = POST;

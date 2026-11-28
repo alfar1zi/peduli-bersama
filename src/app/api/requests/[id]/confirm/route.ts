@@ -21,8 +21,17 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     );
     if (!isRequester && !isCoordinator) throw new AuthError("Not allowed", 403);
 
-    const decision = transition(row.state, "CONFIRM_RECEIVED", isRequester ? "MEMBER" : "COORDINATOR");
-    if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
+    const roles = [
+      ...(isRequester ? (["MEMBER"] as const) : []),
+      ...(isCoordinator ? (["COORDINATOR"] as const) : []),
+    ];
+    const attempts = roles.map((role) => transition(row.state, "CONFIRM_RECEIVED", role));
+    const decision = attempts.find((result) => result.ok);
+    if (!decision || !decision.ok) {
+      const failure = attempts.find((result) => !result.ok);
+      const error = failure && !failure.ok ? failure.error : "Not allowed";
+      return NextResponse.json({ error }, { status: 409 });
+    }
 
     await db.transaction(async (tx) => {
       await tx

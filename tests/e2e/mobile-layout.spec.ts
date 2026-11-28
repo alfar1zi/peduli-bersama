@@ -6,7 +6,7 @@ test.describe("phone layout", () => {
   test.use({ viewport: phone, hasTouch: true });
 
   test("no route scrolls sideways and every target is at least 44px", async ({ page }) => {
-    const routes = ["/", "/masuk", "/butuh", "/tips", "/koordinator/antrian", "/koordinator/undangan"];
+    const routes = ["/masuk", "/dashboard", "/butuh", "/tips", "/koordinator/antrian", "/koordinator/undangan"];
 
     for (const route of routes) {
       await page.goto(route);
@@ -34,50 +34,9 @@ test.describe("phone layout", () => {
     }
   });
 
-  test("the collapsed display launcher never sits on a control", async ({ page }) => {
-    // The open panel is a modal sheet with a backdrop, so it covers content on
-    // purpose. What must never happen is the collapsed launcher sitting on top
-    // of a control, which is what it did over the submit button and the tab bar.
-    for (const route of ["/masuk", "/butuh", "/tips"]) {
-      await page.goto(route);
 
-      const hits = await page.evaluate(() => {
-        const launcher = [...document.querySelectorAll("button")].find(
-          (el) => el.textContent?.trim() === "Pengaturan tampilan",
-        );
-        if (!launcher) return ["launcher not found"];
-        const launcherRect = launcher.getBoundingClientRect();
-        const found: string[] = [];
-        for (const el of document.querySelectorAll("a[href], button, input, select, textarea")) {
-          if (launcher.contains(el) || el.contains(launcher)) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
-          const hitsLauncher =
-            rect.right > launcherRect.left &&
-            rect.left < launcherRect.right &&
-            rect.bottom > launcherRect.top &&
-            rect.top < launcherRect.bottom;
-          if (hitsLauncher) {
-            found.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 22)}"`);
-          }
-        }
-        return found;
-      });
 
-      expect(hits, `${route}: the launcher covers a control`).toEqual([]);
-    }
-  });
-
-  test("the open display sheet can be dismissed", async ({ page }) => {
-    await page.goto("/masuk");
-    await page.getByRole("button", { name: "Pengaturan tampilan" }).click();
-    await expect(page.getByRole("button", { name: "Tutup" })).toBeVisible();
-    await page.getByRole("button", { name: "Tutup" }).click();
-    await expect(page.getByRole("button", { name: "Tutup" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Pengaturan tampilan" })).toBeVisible();
-  });
-
-  test("the phone nav stays on one line and the menu opens", async ({ page }) => {
+  test("the phone nav stays on one line and has no header row", async ({ page }) => {
     await page.route("**/api/me", (route) =>
       route.fulfill({
         status: 200,
@@ -89,27 +48,28 @@ test.describe("phone layout", () => {
       }),
     );
     await page.goto("/butuh");
-    const nav = page.getByRole("navigation", { name: "Navigasi utama" });
-    await expect(nav).toBeVisible();
+    // No kaku top bar: these screens own their own title and have no rule under it.
+    await expect(page.getByRole("banner")).toHaveCount(0);
 
-    const navHeight = await nav.evaluate((el) => Math.round(el.getBoundingClientRect().height));
-    // Brand, three destinations and the menu button fit one 44px row plus padding.
-    expect(navHeight).toBeLessThanOrEqual(64);
-
-    const menuButton = page.getByRole("button", { name: "Menu" });
-    await expect(menuButton).toBeVisible();
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    await menuButton.click();
-    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    const navbar = page.getByRole("navigation", { name: "Navigasi utama bawah" });
+    await expect(navbar).toBeVisible();
+    const navbarHeight = await navbar.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    expect(navbarHeight).toBeLessThanOrEqual(78);
+    await expect(navbar.getByRole("link", { name: "Akun" })).toBeVisible();
   });
 
   test("the login form fits a short phone without clipping", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 480 });
     await page.goto("/masuk");
-    const top = await page.getByRole("heading", { level: 1 }).evaluate((el) => el.getBoundingClientRect().top);
+    const first = await page.getByRole("heading", { level: 1 }).evaluate((el) => el.getBoundingClientRect().top);
+    expect(first).toBeGreaterThanOrEqual(0);
+
+    // State 2: the phone field and its button must still fit.
+    await page.getByRole("button", { name: /^Warga/ }).click();
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toBeVisible();
+    const top = await heading.evaluate((el) => el.getBoundingClientRect().top);
     expect(top).toBeGreaterThanOrEqual(0);
-    await expect(page.getByRole("button", { name: "Kirim kode" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Kirim kode OTP" })).toBeVisible();
   });
 });
