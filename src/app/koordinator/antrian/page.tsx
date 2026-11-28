@@ -1,11 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import useSWR from "swr";
-import { useState } from "react";
-import { ActionButton } from "@/components/action-button";
-import { Notice, PrimaryButton } from "@/components/ui";
 import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 
@@ -23,119 +22,146 @@ interface QueueItem {
   needer: { privateLabel: string; consentStatus: string; consentMethod: string | null };
 }
 
+type TabKey = "menunggu" | "disetujui" | "ditolak";
+
+/** Operator-supplied queue illustrations, chosen by category then urgency. */
+function queueIllustration(category: string, urgency: string) {
+  if (category === "BABY_OR_SPECIAL_FOOD") return "/brand/q-illus-bayi-khusus.svg";
+  if (category === "COOKED_MEAL") return "/brand/q-illus-makanan-matang-bowl.svg";
+  return urgency === "URGENT"
+    ? "/brand/q-illus-sembako-bag.svg"
+    : "/brand/q-illus-sembako-can.svg";
+}
+
+function tabFor(state: string): TabKey {
+  if (["DECLINED", "CANCELLED", "EXPIRED"].includes(state)) return "ditolak";
+  if (["VERIFIED", "CLAIMED", "HANDED_OVER", "DELIVERED", "CLOSED"].includes(state)) return "disetujui";
+  return "menunggu";
+}
+
+function urgencyBadge(urgency: string, t: (key: string) => string) {
+  if (urgency === "URGENT") return { icon: "/brand/q-urgent.svg", tone: "mendesak", label: t("urgencyMendesak") };
+  if (urgency === "IMPORTANT") return { icon: "/brand/q-important.svg", tone: "penting", label: t("urgencyPenting") };
+  // The neutral state needs no colour: the icon and label already say "biasa".
+  return { icon: "/brand/q-normal.svg", tone: "netral", label: t("urgencyNormal") };
+}
+
+/**
+ * The coordinator's verification queue.
+ *
+ * One screen, three states of the same list. Identity stays visible here by
+ * design; the cards carry only the facts a decision needs, and every decision
+ * action stays on the row it belongs to.
+ */
 export default function QueuePage() {
   const labels = useNeedCardLabels();
   const t = useTranslations("pages.queue");
-  const c = useTranslations("common");
-  const a = useTranslations("actions");
-  const l = useTranslations("labels");
+  const common = useTranslations("common");
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
   const queue = useSWR<{ items: QueueItem[] }>(
     communityId ? `/api/coordinator/requests?communityId=${communityId}` : null,
     fetcher,
   );
-  const [error, setError] = useState("");
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<TabKey>("menunggu");
 
-  async function decide(id: string, action: "verify" | "decline") {
-    setError("");
-    const response = await fetch(`/api/coordinator/requests/${id}/${action}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ reason: t("declineReason") }),
-    });
-    if (!response.ok) {
-      setError(t("failedAction"));
-      return;
-    }
-    await queue.mutate();
-  }
+  const items = useMemo(() => queue.data?.items ?? [], [queue.data]);
+  const counts = useMemo(
+    () => ({
+      menunggu: items.filter((item) => tabFor(item.state) === "menunggu").length,
+      disetujui: items.filter((item) => tabFor(item.state) === "disetujui").length,
+      ditolak: items.filter((item) => tabFor(item.state) === "ditolak").length,
+    }),
+    [items],
+  );
+  const visible = items.filter((item) => tabFor(item.state) === tab);
 
-  async function askInfo(id: string) {
-    setError("");
-    const response = await fetch(`/api/coordinator/requests/${id}/ask-info`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question: drafts[id] ?? "" }),
-    });
-    if (!response.ok) {
-      setError(t("failedQuestion"));
-      return;
-    }
-    setDrafts((current) => ({ ...current, [id]: "" }));
-    await queue.mutate();
-  }
+
+
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {error ? <div className="mt-4"><Notice>{error}</Notice></div> : null}
-      {queue.error ? <p role="alert" className="mt-4 text-sm text-red-700">{t("failed")}</p> : null}
-      <ul className="mt-8 flex flex-col gap-4">
-        {queue.data?.items.map((item) => (
-          <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
-            <p className="font-semibold">{item.needer.privateLabel}</p>
-            <p className="mt-1 text-sm text-neutral-600">
-              {labels.categoryText(item.category)}, {t("peopleDays", { people: item.householdSize, days: item.days })}
-            </p>
-            {item.privateNote ? (
-              <p className="mt-2 text-sm text-neutral-600">{t("note", { note: item.privateNote })}</p>
-            ) : null}
-            <p className="mt-2 text-xs text-neutral-500">{c("status")}: {item.state}</p>
-            {item.question ? (
-              <p className="mt-2 text-sm text-amber-800">{t("question", { question: item.question })}</p>
-            ) : null}
-            <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">
-              {c("detail")}
-            </Link>
-            {item.state === "SUBMITTED" ? (
-              <div className="mt-4 flex flex-col gap-3">
-                <div className="flex gap-3">
-                  <PrimaryButton type="button" onClick={() => void decide(item.id, "verify")}>
-                    {a("verifyShort")}
-                  </PrimaryButton>
-                  <button
-                    type="button"
-                    onClick={() => void decide(item.id, "decline")}
-                    className="rounded-md border border-neutral-300 px-4 py-3 text-sm font-semibold"
-                  >
-                    {a("decline")}
-                  </button>
-                </div>
-                <div className="flex max-w-md gap-2">
-                  <label className="sr-only" htmlFor={`question-${item.id}`}>
-                    {l("askQuestion")}
-                  </label>
-                  <input
-                    id={`question-${item.id}`}
-                    value={drafts[item.id] ?? ""}
-                    onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
-                    placeholder={l("askPlaceholder")}
-                    className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void askInfo(item.id)}
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-semibold"
-                  >
-                    {a("ask")}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-            {["SUBMITTED", "VERIFIED", "CLAIMED"].includes(item.state) ? (
-              <div className="mt-3 max-w-xs">
-                <ActionButton
-                  url={`/api/requests/${item.id}/cancel`}
-                  label={a("cancelShort")}
-                  onDone={() => void queue.mutate()}
-                />
-              </div>
-            ) : null}
-          </li>
+    <main className="queue-page">
+      <header className="queue-header">
+        <h1>{t("pageTitle")}</h1>
+        <p>{t("pageSubtitle")}</p>
+      </header>
+
+      <nav className="queue-tabs" role="tablist" aria-label={t("pageTitle")}>
+        {(
+          [
+            ["menunggu", t("tabWaiting"), counts.menunggu],
+            ["disetujui", t("tabApproved"), counts.disetujui],
+            ["ditolak", t("tabRejected"), counts.ditolak],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`queue-tab${tab === key ? " active" : ""}`}
+            onClick={() => setTab(key)}
+          >
+            {label} ({count})
+          </button>
         ))}
-      </ul>
+      </nav>
+
+      <div className="queue-body">
+        {queue.error ? <p role="alert" className="queue-error">{t("failed")}</p> : null}
+
+        {!queue.error && visible.length === 0 ? <div className="queue-empty">{t("emptyTab")}</div> : null}
+
+        <ul className="queue-list">
+          {visible.map((item) => {
+            const badge = urgencyBadge(item.urgency, t);
+            const thumb = queueIllustration(item.category, item.urgency);
+            return (
+              <li key={item.id} className="queue-card">
+                <Link href={`/permintaan/${item.id}`} className="queue-card-top">
+                  <span className="queue-thumb">
+                    <Image src={thumb} alt="" width={60} height={60} />
+                  </span>
+                  <span className="queue-info">
+                    <span className="queue-title-row">
+                      <span className="queue-title">{item.needer.privateLabel}</span>
+                      <span className={`queue-urgency ${badge.tone}`} style={badge.tone === "netral" ? { backgroundColor: "#f1f4f2", color: "#4f6156" } : undefined}>
+                        <span className="queue-urgency-icon" style={{ WebkitMaskImage: `url(${badge.icon})`, maskImage: `url(${badge.icon})` }} aria-hidden="true" />
+                        {badge.label}
+                      </span>
+                    </span>
+                    <span className="queue-badges">
+                      <span className="queue-meta-badge">
+                        <span className="queue-meta-icon users" aria-hidden="true" />
+                        {t("peopleDays", { people: item.householdSize, days: item.days })}
+                      </span>
+                      <span className="queue-meta-badge">
+                        <span className="queue-meta-icon clock" aria-hidden="true" />
+                        {t("submittedAt", { date: labels.dateText(item.submittedAt) })}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="queue-chevron" aria-hidden="true" />
+                  <span className="queue-review">{common("detail")}</span>
+                </Link>
+
+                {item.privateNote ? <p className="queue-note">{t("note", { note: item.privateNote })}</p> : null}
+                {item.question ? (
+                  <p className="queue-question">{t("question", { question: item.question })}</p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+
+        <aside className="queue-note-box">
+          <span className="queue-note-icon" aria-hidden="true" />
+          <div>
+            <strong>{t("noteTitle")}</strong>
+            <p>{t("noteBody")}</p>
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }

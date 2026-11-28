@@ -1,15 +1,53 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Image from "next/image";
+import { PendingVerification } from "@/components/pending-verification";
 
+/**
+ * Membership waiting for a coordinator to activate it.
+ *
+ * Same photograph, wash and waves as the on-ramp, because this is still part of
+ * arrival: the person has a verified number and nothing to do but wait. The card
+ * carries the whole message.
+ */
 export default function PendingPage() {
-  const t = useTranslations("pages.pending");
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="text-sm text-neutral-600">{t("body")}</p>
-      <Link href="/" className="text-sm font-semibold text-teal-800 underline">{t("home")}</Link>
+    <main className="ramp role-screen">
+      <Image
+        src="/brand/role-bg.jpg"
+        alt=""
+        fill
+        priority
+        sizes="(max-width: 640px) 100vw, 480px"
+        className="role-bg"
+      />
+      <div className="role-wash" aria-hidden="true" />
+
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 220 180"
+        fill="none"
+        className="role-wave role-wave-top"
+      >
+        <path d="M55 0C75 65 135 95 220 105V0H55Z" fill="#63C755" fillOpacity="0.35" />
+        <path d="M135 0C140 55 175 110 220 135V0H135Z" fill="#8BE075" fillOpacity="0.35" />
+      </svg>
+
+      <div className="role-content">
+        <PendingVerification variant="membership" />
+      </div>
+
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 400 110"
+        preserveAspectRatio="none"
+        className="role-wave role-wave-bottom"
+      >
+        <path d="M0 55C95 45 165 95 265 65C325 47 368 25 400 20V110H0V55Z" fill="#7CD469" fillOpacity="0.65" />
+        <path d="M0 95C85 105 175 95 265 55C320 30 365 25 400 32V110H0V95Z" fill="#0D6E2E" />
+      </svg>
     </main>
   );
 }

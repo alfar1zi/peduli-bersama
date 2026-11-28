@@ -1,39 +1,175 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import useSWR from "swr";
-import { useNeedCardLabels } from "@/lib/client/labels";
+import { ActionLink } from "@/components/action";
 import { fetcher } from "@/lib/client/fetcher";
+import { useNeedCardLabels } from "@/lib/client/labels";
 
-interface OwnRequest {
+type State =
+  | "SUBMITTED" | "NEEDS_INFO" | "VERIFIED" | "CLAIMED" | "HANDED_OVER"
+  | "DELIVERED" | "CLOSED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+type TabKey = "aktif" | "selesai" | "dibatalkan";
+
+interface MineItem {
   id: string;
-  state: string;
+  state: State;
   category: string;
+  householdSize: number;
+  days: number;
+  urgency: string;
   submittedAt: string;
   neederLabel: string;
 }
 
+const ACTIVE_STATES: State[] = ["SUBMITTED", "NEEDS_INFO", "VERIFIED", "CLAIMED", "HANDED_OVER", "DELIVERED"];
+const CANCELLED_STATES: State[] = ["CANCELLED", "DECLINED", "EXPIRED"];
+
+function tabFor(state: State): TabKey {
+  if (CANCELLED_STATES.includes(state)) return "dibatalkan";
+  if (ACTIVE_STATES.includes(state)) return "aktif";
+  return "selesai";
+}
+
+/**
+ * The owner's private ledger.
+ *
+ * Three states only: live, finished, stopped. The row stays a link so the
+ * detail page keeps a real URL, and every count comes from the loaded rows.
+ */
 export default function MyRequestsPage() {
-  const labels = useNeedCardLabels();
   const t = useTranslations("pages.myRequests");
   const c = useTranslations("common");
-  const items = useSWR<{ items: OwnRequest[] }>("/api/needs/mine", fetcher);
+  const labels = useNeedCardLabels();
+  const [tab, setTab] = useState<TabKey>("aktif");
+  const mine = useSWR<{ items: MineItem[] }>("/api/needs/mine", fetcher);
+
+  const items = useMemo(() => mine.data?.items ?? [], [mine.data]);
+  const counts = useMemo(
+    () => ({
+      aktif: items.filter((item) => tabFor(item.state) === "aktif").length,
+      selesai: items.filter((item) => tabFor(item.state) === "selesai").length,
+      dibatalkan: items.filter((item) => tabFor(item.state) === "dibatalkan").length,
+    }),
+    [items],
+  );
+  const visible = items.filter((item) => tabFor(item.state) === tab);
+
+  function badge(state: State) {
+    if (state === "SUBMITTED" || state === "NEEDS_INFO") {
+      return { className: "waiting", icon: "/brand/req-clock-amber.svg", label: t("statusWaiting") };
+    }
+    if (state === "VERIFIED" || state === "CLAIMED" || state === "HANDED_OVER") {
+      return { className: "verified", icon: "/brand/req-check-green.svg", label: labels.stateText(state) };
+    }
+    return { className: "plain", icon: "", label: labels.stateText(state) };
+  }
+
+  const NOTES: Record<State, string> = {
+    SUBMITTED: t("noteSUBMITTED"),
+    NEEDS_INFO: t("noteNEEDS_INFO"),
+    VERIFIED: t("noteVERIFIED"),
+    CLAIMED: t("noteCLAIMED"),
+    HANDED_OVER: t("noteHANDED_OVER"),
+    DELIVERED: t("noteDELIVERED"),
+    CLOSED: t("noteCLOSED"),
+    DECLINED: t("noteDECLINED"),
+    CANCELLED: t("noteCANCELLED"),
+    EXPIRED: t("noteEXPIRED"),
+  };
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {items.error ? <p role="alert" className="mt-6 text-sm text-red-700">{c("failedLoad")}</p> : null}
-      {items.data?.items.length === 0 ? <p className="mt-6 text-sm text-neutral-600">{t("empty")}</p> : null}
-      <ul className="mt-8 flex flex-col gap-3">
-        {items.data?.items.map((item) => (
-          <li key={item.id} className="rounded-lg border border-neutral-200 bg-white p-5">
-            <p className="font-semibold">{labels.categoryText(item.category)}</p>
-            <p className="mt-1 text-sm text-neutral-600">{t("statusLine", { label: item.neederLabel, state: item.state })}</p>
-            <Link href={`/permintaan/${item.id}`} className="mt-2 inline-block text-sm font-semibold text-teal-800 underline">{c("detail")}</Link>
-          </li>
+    <main className="myreq-page">
+      <header className="myreq-header">
+        <div className="myreq-header-copy">
+          <h1>{t("pageTitle")}</h1>
+          <p>{t("pageSubtitle")}</p>
+        </div>
+        <div className="myreq-header-art" aria-hidden="true">
+          <Image src="/brand/illus-clipboard-task.svg" alt="" width={96} height={88} />
+        </div>
+      </header>
+
+      <nav className="myreq-tabs" role="tablist" aria-label={t("pageTitle")}>
+        {(
+          [
+            ["aktif", t("tabActive"), counts.aktif],
+            ["selesai", t("tabDone"), counts.selesai],
+            ["dibatalkan", t("tabCancelled"), counts.dibatalkan],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`myreq-tab${tab === key ? " active" : ""}`}
+            onClick={() => setTab(key)}
+          >
+            {label} ({count})
+          </button>
         ))}
-      </ul>
+      </nav>
+
+      <div className="myreq-body">
+        {mine.error ? <p role="alert" className="myreq-error">{c("failedLoad")}</p> : null}
+
+        {mine.data?.items.length === 0 ? (
+          <div className="myreq-empty">
+            <p>{t("empty")}</p>
+            <ActionLink href="/butuh/baru" className="mt-4">{t("title")}</ActionLink>
+          </div>
+        ) : null}
+
+        {visible.length === 0 && (mine.data?.items.length ?? 0) > 0 ? (
+          <div className="myreq-empty">{t("empty")}</div>
+        ) : null}
+
+        <ul className="myreq-list">
+          {visible.map((item) => {
+            const status = badge(item.state);
+            const thumb =
+              item.category === "STAPLE_FOOD" ? "/brand/cat-sembako.png"
+                : item.category === "BABY_OR_SPECIAL_FOOD" ? "/brand/cat-bayi.png"
+                  : "/brand/cat-masakan.png";
+            return (
+              <li key={item.id}>
+                <Link href={`/permintaan/${item.id}`} className="myreq-card">
+                  <span className="myreq-thumb">
+                    <Image src={thumb} alt="" width={60} height={60} />
+                  </span>
+                  <span className="myreq-info">
+                    <span className="myreq-top">
+                      <span className="myreq-title">{labels.categoryText(item.category)}</span>
+                      <span className={`myreq-badge ${status.className}`}>
+                        {status.icon ? (
+                          <span className="myreq-badge-icon" style={{ backgroundImage: `url(${status.icon})` }} aria-hidden="true" />
+                        ) : null}
+                        {status.label}
+                      </span>
+                    </span>
+                    <span className="myreq-meta">
+                      <span className="myreq-meta-item">
+                        <span className="myreq-meta-icon users" aria-hidden="true" />
+                        {t("people", { count: item.householdSize })}
+                      </span>
+                      <span className="myreq-meta-item">
+                        <span className="myreq-meta-icon calendar" aria-hidden="true" />
+                        {t("days", { count: item.days })}
+                      </span>
+                    </span>
+                    <span className="myreq-note">{NOTES[item.state]}</span>
+                  </span>
+                  <span className="myreq-chevron" aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </main>
   );
 }

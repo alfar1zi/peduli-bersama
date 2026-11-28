@@ -4,7 +4,7 @@ import { handleApiError } from "@/lib/api";
 import { requireMember, requireUser } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { askInfoMeta, answerInfoMeta } from "@/lib/domain/eventMeta";
-import { claims, events, needers, requests } from "@/lib/db/schema";
+import { claims, events, needers, requests, savedRequests } from "@/lib/db/schema";
 import { toMemberNeedCard } from "@/lib/dto/request";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,9 +24,23 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         item.status === "ACTIVE",
     );
 
+    // Saving is a per-viewer fact, so it rides along with the payload instead
+    // of costing the screen a second request on open.
+    const saved = Boolean(
+      (
+        await db
+          .select({ id: savedRequests.id })
+          .from(savedRequests)
+          .where(
+            and(eq(savedRequests.userId, context.user.id), eq(savedRequests.requestId, id)),
+          )
+          .limit(1)
+      )[0],
+    );
+
     if (!isRequester && !isCoordinator) {
       await requireMember(row.communityId);
-      return NextResponse.json({ card: toMemberNeedCard(row) });
+      return NextResponse.json({ card: toMemberNeedCard(row), saved });
     }
 
     const messages = await db
@@ -58,10 +72,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         verifiedAt: row.verifiedAt,
         closedAt: row.closedAt,
       },
+      canVerify: isCoordinator && row.state === "SUBMITTED",
+      canAskInfo: isCoordinator && row.state === "SUBMITTED",
       canAnswer: isRequester && row.state === "NEEDS_INFO",
       canCancel: isRequester || isCoordinator,
       canClose: isCoordinator && ["HANDED_OVER", "DELIVERED"].includes(row.state),
       canConfirm: (isRequester || isCoordinator) && ["HANDED_OVER", "DELIVERED"].includes(row.state),
+      saved,
       helperClaimId: (
         await db
           .select({ id: claims.id })

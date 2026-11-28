@@ -5,8 +5,8 @@ export async function fetcher<T>(url: string): Promise<T> {
 }
 
 export interface MeResponse {
-  user: { id: string; displayName: string; locale: string };
-  communities: { id: string; role: string; status: string }[];
+  user: { id: string; displayName: string; locale: string; position: string | null };
+  communities: { id: string; role: string; status: string; name: string }[];
 }
 
 export interface MemberNeedCard {

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { AuthError, requireUser } from "@/lib/auth/guards";
@@ -6,6 +6,13 @@ import { transition } from "@/lib/domain/requestMachine";
 import { getDb } from "@/lib/db";
 import { events, needers, notifications, requests } from "@/lib/db/schema";
 import { buildPublicCard } from "@/lib/dto/request";
+
+class AlreadyDecidedError extends Error {
+  constructor() {
+    super("ALREADY_DECIDED");
+    this.name = "AlreadyDecidedError";
+  }
+}
 
 export async function POST(
   request: Request,
@@ -40,7 +47,7 @@ export async function POST(
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });
 
     await db.transaction(async (tx) => {
-      await tx
+      const claimed = await tx
         .update(requests)
         .set({
           state: result.next,
@@ -48,7 +55,13 @@ export async function POST(
           verifiedAt: new Date(),
           expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
         })
-        .where(eq(requests.id, id));
+        .where(and(eq(requests.id, id), eq(requests.state, "SUBMITTED")))
+        .returning({ id: requests.id });
+
+      // Two coordinators can verify one SUBMITTED request at once. Only the
+      // update that flipped the state owns the event and notification; the
+      // loser sees no rows, throws, and rolls back its whole transaction.
+      if (claimed.length === 0) throw new AlreadyDecidedError();
 
       await tx.insert(events).values({
         communityId: row.communityId,
@@ -70,6 +83,9 @@ export async function POST(
 
     return NextResponse.json({ ok: true, state: result.next });
   } catch (error) {
+    if (error instanceof AlreadyDecidedError) {
+      return NextResponse.json({ error: "ALREADY_DECIDED" }, { status: 409 });
+    }
     return handleApiError(error);
   }
 }

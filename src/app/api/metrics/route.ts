@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { requireCoordinator } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
-import { claims, events, requests } from "@/lib/db/schema";
+import { claims, events, offers, requests } from "@/lib/db/schema";
 import {
   completedPerWeek,
   duplicateClaimsBlocked,
@@ -40,7 +40,71 @@ export async function GET(request: Request) {
     );
     const communityRequestIds = new Set(requestRows.map((row) => row.id));
 
+    // One pass over the rows already loaded: the dashboard needs four counts,
+    // not four more round trips.
+    const summary = {
+      waiting: requestRows.filter((row) => row.state === "SUBMITTED").length,
+      active: requestRows.filter((row) =>
+        ["VERIFIED", "CLAIMED", "HANDED_OVER", "DELIVERED"].includes(row.state),
+      ).length,
+      offers: claimRows.filter((claim) => communityRequestIds.has(claim.requestId) && claim.status === "ACTIVE").length,
+      delivered: requestRows.filter((row) => row.state === "CLOSED").length,
+    };
+
+    // Period-aware figures. Everything is derived from rows already loaded;
+    // no invented growth rates or decorative percentages.
+    const rawPeriod = new URL(request.url).searchParams.get("period");
+    const period = [7, 30, 90].includes(Number(rawPeriod)) ? Number(rawPeriod) : 30;
+    const now = Date.now();
+    const within = (date: Date | null, days: number) =>
+      !!date && now - date.getTime() <= days * 86_400_000;
+    const inPeriod = (days: number) =>
+      requestRows.filter((row) => within(row.submittedAt, days));
+    const previousPeriod = (days: number) =>
+      requestRows.filter((row) => {
+        const age = (now - row.submittedAt.getTime()) / 86_400_000;
+        return age > days && age <= days * 2;
+      });
+
+    const offerRows = await db.select().from(offers).where(eq(offers.communityId, communityId));
+    const kpi = {
+      requests: inPeriod(period).length,
+      requestsPrevious: previousPeriod(period).length,
+      offers: offerRows.filter((row) => within(row.createdAt, period)).length,
+      offersPrevious: offerRows.filter((row) => {
+        const age = (now - row.createdAt.getTime()) / 86_400_000;
+        return age > period && age <= period * 2;
+      }).length,
+      helped: requestRows.filter((row) => row.state === "CLOSED" && within(row.closedAt, period)).length,
+      helpedPrevious: requestRows.filter((row) => {
+        const age = row.closedAt ? (now - row.closedAt.getTime()) / 86_400_000 : Infinity;
+        return row.state === "CLOSED" && age > period && age <= period * 2;
+      }).length,
+    };
+
+    const periodRows = inPeriod(period);
+    const distribution = {
+      STAPLE_FOOD: periodRows.filter((row) => row.category === "STAPLE_FOOD").length,
+      COOKED_MEAL: periodRows.filter((row) => row.category === "COOKED_MEAL").length,
+      BABY_OR_SPECIAL_FOOD: periodRows.filter((row) => row.category === "BABY_OR_SPECIAL_FOOD").length,
+    };
+
+    const activity = eventRows
+      .filter((event) => within(event.at, period))
+      .sort((a, b) => b.at.getTime() - a.at.getTime())
+      .slice(0, 3)
+      .map((event) => ({ type: event.type, at: event.at }));
+
     return NextResponse.json({
+      period,
+      kpi,
+      distribution,
+      activity,
+      impact: {
+        helped: kpi.helped,
+        activeOffers: offerRows.filter((row) => row.status === "OPEN").length,
+      },
+      summary,
       openByAge: openRequestsByAge(requestMetrics),
       medianHoursToHandover: medianHoursToHandover(requestMetrics),
       completedPerWeek: completedPerWeek(requestMetrics),

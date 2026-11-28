@@ -4,7 +4,8 @@ import { handleApiError } from "@/lib/api";
 import { hashPhone, normalizePhone } from "@/lib/auth/crypto";
 import { requireCoordinator } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
-import { invites } from "@/lib/db/schema";
+import { count, desc, eq } from "drizzle-orm";
+import { invites, memberships } from "@/lib/db/schema";
 
 const schema = z.object({
   communityId: z.uuid(),
@@ -26,6 +27,40 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+
+export async function GET(request: Request) {
+  try {
+    const communityId = new URL(request.url).searchParams.get("communityId");
+    if (!communityId) return NextResponse.json({ error: "MISSING_COMMUNITY" }, { status: 400 });
+    await requireCoordinator(communityId);
+
+    const db = getDb();
+    const memberRows = await db
+      .select({ total: count() })
+      .from(memberships)
+      .where(eq(memberships.communityId, communityId));
+    const inviteRows = await db
+      .select({ expiresAt: invites.expiresAt, usedAt: invites.usedAt })
+      .from(invites)
+      .where(eq(invites.communityId, communityId))
+      .orderBy(desc(invites.expiresAt))
+      .limit(3);
+
+    return NextResponse.json({
+      members: memberRows[0]?.total ?? 0,
+      // Phone numbers stay hashed; the feed only says whether an invite was used.
+      activity: inviteRows.map((row) => ({
+        status: row.usedAt ? "JOINED" : "INVITED",
+        // Invites are created with a fixed 30-day expiry, so the creation
+        // time is recoverable without adding a new column.
+        at: row.usedAt ?? new Date(row.expiresAt.getTime() - 30 * 86_400_000),
+      })),
+    });
   } catch (error) {
     return handleApiError(error);
   }

@@ -50,7 +50,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
           status: "ACTIVE",
           expiresAt: new Date(Date.now() + CLAIM_HOURS * 60 * 60 * 1000),
         });
-        await tx.update(requests).set({ state: decision.next }).where(eq(requests.id, id));
+        // Conditional update is the lock: if cancel/decision changed the row
+        // after we read it, no row matches and the whole transaction rolls back.
+        const updated = await tx
+          .update(requests)
+          .set({ state: decision.next })
+          .where(and(eq(requests.id, id), eq(requests.state, row.state)))
+          .returning({ id: requests.id });
+        if (updated.length === 0) throw new Error("STATE_CHANGED");
         await tx.insert(events).values({
           communityId: row.communityId,
           entityType: "REQUEST",

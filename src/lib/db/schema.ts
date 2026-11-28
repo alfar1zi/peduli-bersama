@@ -48,7 +48,7 @@ export const requestCategory = pgEnum("request_category", [
   "COOKED_MEAL",
   "BABY_OR_SPECIAL_FOOD",
 ]);
-export const urgency = pgEnum("urgency", ["NORMAL", "URGENT"]);
+export const urgency = pgEnum("urgency", ["NORMAL", "IMPORTANT", "URGENT"]);
 export const handoverMode = pgEnum("handover_mode", [
   "PICKUP_POINT",
   "DOOR_DELIVERY",
@@ -107,6 +107,7 @@ export const users = pgTable(
     phoneEnc: text("phone_enc").notNull(),
     phoneHash: text("phone_hash").notNull(),
     displayName: text("display_name").notNull(),
+    position: text("position"),
     locale: text("locale").notNull().default("id"),
     textSize: text("text_size").notNull().default("normal"),
     highContrast: boolean("high_contrast").notNull().default(false),
@@ -353,7 +354,102 @@ export const sessions = pgTable(
   (table) => [uniqueIndex("sessions_token_hash_unique").on(table.tokenHash)],
 );
 
+export const coordinatorApplicationStatus = pgEnum("coordinator_application_status", [
+  "SUBMITTED",
+  "APPROVED",
+  "REJECTED",
+]);
+
+/**
+ * A request for coordinator access.
+ *
+ * The phone is stored the same way a user's phone is: hashed for lookup and
+ * encrypted for the one place that has to read it back. Nothing here is public:
+ * only whoever approves applications sees a row.
+ */
+export const coordinatorApplications = pgTable(
+  "coordinator_applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fullName: text("full_name").notNull(),
+    phoneEnc: text("phone_enc").notNull(),
+    phoneHash: text("phone_hash").notNull(),
+    position: text("position").notNull(),
+    communityName: text("community_name").notNull(),
+    status: coordinatorApplicationStatus("status").notNull().default("SUBMITTED"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("coordinator_applications_phone_idx").on(table.phoneHash)],
+);
+
+/**
+ * One uploaded supporting document.
+ *
+ * The bytes are not stored here. A row records what was uploaded and where the
+ * file lives, so the database never holds a blob and the files can be swept
+ * independently. `byteSize` exists so the limit is enforced on both sides.
+ */
+export const coordinatorApplicationFiles = pgTable(
+  "coordinator_application_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    applicationId: uuid("application_id")
+      .notNull()
+      .references(() => coordinatorApplications.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    checksum: text("checksum").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("coordinator_application_files_application_idx").on(table.applicationId)],
+);
+/**
+ * A member's saved requests.
+ *
+ * One row per (user, request): saving twice is a no-op rather than a duplicate,
+ * and the composite unique makes that a database guarantee instead of app code.
+ */
+export const savedRequests = pgTable(
+  "saved_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("saved_requests_user_request").on(table.userId, table.requestId),
+    index("saved_requests_user_idx").on(table.userId),
+  ],
+);
+
+
+/** One public photo of the food itself, stored as bytes off-row. */
+export const offerPhotos = pgTable(
+  "offer_photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    offerId: uuid("offer_id")
+      .notNull()
+      .references(() => offers.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    checksum: text("checksum").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("offer_photos_offer").on(table.offerId)],
+);
+
 export type Community = typeof communities.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Request = typeof requests.$inferSelect;
 export type Claim = typeof claims.$inferSelect;
+export type CoordinatorApplication = typeof coordinatorApplications.$inferSelect;
+export type SavedRequest = typeof savedRequests.$inferSelect;
+export type OfferPhoto = typeof offerPhotos.$inferSelect;

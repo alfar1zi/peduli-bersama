@@ -1,3 +1,4 @@
+import { and, eq, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashPhone, normalizePhone } from "@/lib/auth/crypto";
@@ -26,7 +27,8 @@ export async function POST(request: Request) {
 
   const phone = normalizePhone(parsed.data.phone);
   const phoneHash = hashPhone(phone);
-  if (!allow(`phone:${phoneHash}`, 3, 15 * 60 * 1000)) {
+  const otpLimit = process.env.NODE_ENV === "production" ? 3 : 200;
+  if (!allow(`phone:${phoneHash}`, otpLimit, 15 * 60 * 1000)) {
     return NextResponse.json(GENERIC);
   }
 
@@ -36,11 +38,20 @@ export async function POST(request: Request) {
   if (!canRequestOtp(context)) return NextResponse.json(GENERIC);
 
   const otp = createOtp(phoneHash);
-  await db.insert(otpCodes).values({
-    phoneHash,
-    codeHash: otp.codeHash,
-    expiresAt: otp.expiresAt,
-    kind: "LOGIN",
+  // A new code must invalidate the previous one for the same number. Two live
+  // rows would let the screen show the code it just received while verification
+  // reads the newest row, and the person would be told a valid code is wrong.
+  await db.transaction(async (tx) => {
+    await tx
+      .update(otpCodes)
+      .set({ consumedAt: new Date() })
+      .where(and(eq(otpCodes.phoneHash, phoneHash), isNull(otpCodes.consumedAt)));
+    await tx.insert(otpCodes).values({
+      phoneHash,
+      codeHash: otp.codeHash,
+      expiresAt: otp.expiresAt,
+      kind: "LOGIN",
+    });
   });
   await getOtpSender().send(phone, otp.code);
 

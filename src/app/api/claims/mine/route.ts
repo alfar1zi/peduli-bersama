@@ -29,6 +29,8 @@ export async function GET() {
         expiresAt: claim.expiresAt,
         claimStatus: claim.status,
         state: request.state,
+        householdSize: request.householdSize,
+        days: request.days,
       })),
     });
   } catch (error) {

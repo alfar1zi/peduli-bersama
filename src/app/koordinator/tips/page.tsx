@@ -17,19 +17,31 @@ export default function CoordinatorTipsPage() {
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
   const tips = useSWR<{ items: Tip[] }>(communityId ? `/api/coordinator/tips?communityId=${communityId}` : null, fetcher);
+  const items = tips.data?.items ?? [];
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <ul className="mt-8 flex flex-col gap-4">
-        {tips.data?.items.map((tip) => (
-          <li key={tip.id} className="rounded-lg border border-neutral-200 bg-white p-5">
-            <p className="text-sm">{tip.body}</p>
-            {tip.locationHint ? <p className="mt-2 text-xs text-neutral-600">{tip.locationHint}</p> : null}
-            <p className="mt-2 text-xs text-neutral-500">{tip.status}</p>
-          </li>
-        ))}
-      </ul>
+    <main className="tips-page">
+      <header className="flow-header"><h1>{t("title")}</h1><p>{t("subtitle")}</p></header>
+      <div className="flow-body">
+        {tips.data && items.length === 0 ? <div className="flow-empty">{t("empty")}</div> : null}
+        <ul className="flow-list">
+          {items.map((tip) => (
+            <li key={tip.id} className="flow-card">
+              <div className="flow-card-top">
+                <span className="flow-doc-icon" aria-hidden="true" />
+                <p className="flow-body-text">{tip.body}</p>
+                <span className={`flow-status${tip.status === "NEW" ? " active" : ""}`}>
+                  {tip.status === "NEW" ? t("new") : t("reviewed")}
+                </span>
+              </div>
+              {tip.locationHint ? (
+                <p className="flow-footnote"><i className="flow-icon clock" aria-hidden="true" />{t("location")}: {tip.locationHint}</p>
+              ) : null}
+              <time className="flow-time">{new Date(tip.createdAt).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }

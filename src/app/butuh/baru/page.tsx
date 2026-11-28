@@ -1,59 +1,112 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useMemo, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 import { z } from "zod";
-import { Notice, PrimaryButton, TextField } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
+
+const FIT_TAGS = [
+  { value: "SOFT_FOOD", icon: "/brand/ic-utensils.svg", colored: false },
+  { value: "NO_SPICY", icon: "/brand/ic-no-spicy.svg", colored: true },
+  { value: "EASY_TO_OPEN", icon: "/brand/ic-easy_open.svg", colored: false },
+  { value: "BABY_FORMULA", icon: "/brand/ic-baby-formula.png", colored: true },
+  { value: "LACTOSE_FREE", icon: "/brand/ic-lactose-free.svg", colored: true },
+  { value: "OTHER", icon: "/brand/ic-info.svg", colored: false },
+] as const;
+
+const CATEGORY_OPTIONS = [
+  { value: "STAPLE_FOOD", icon: "/brand/cat-sembako.png" },
+  { value: "COOKED_MEAL", icon: "/brand/cat-masakan.png" },
+  { value: "BABY_OR_SPECIAL_FOOD", icon: "/brand/cat-bayi.png" },
+] as const;
+
+const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
+const DAY_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 30] as const;
 
 const schema = z.object({
   category: z.enum(["STAPLE_FOOD", "COOKED_MEAL", "BABY_OR_SPECIAL_FOOD"]),
   householdSize: z.number().int().min(1).max(20),
   days: z.number().int().min(1).max(30),
-  fitTags: z.array(z.string()).max(3),
-  urgency: z.enum(["NORMAL", "URGENT"]),
+  fitTags: z.array(z.string()).max(6),
+  urgency: z.enum(["NORMAL", "URGENT", "IMPORTANT"]),
   handoverMode: z.enum(["PICKUP_POINT", "DOOR_DELIVERY"]),
-  privateNote: z.string().max(500),
+  privateNote: z.string().min(1).max(500),
   assisted: z.boolean(),
   consentRecorded: z.boolean(),
 });
 
 type Values = z.infer<typeof schema>;
 
+/**
+ * Asking for help, as one focused sheet.
+ *
+ * The tab bar is gone on this route so the one bottom action has no rival.
+ * Each section is a printed card; the choices are pictures and pills, not a
+ * wall of labels. Identity stays with the coordinator, stated up front.
+ */
 export default function NewRequestPage() {
   const t = useTranslations("pages.newRequest");
   const l = useTranslations("labels");
-  const a = useTranslations("actions");
-  const cat = useTranslations("categories");
-  const tags = useTranslations("fitTags");
-  const urg = useTranslations("urgency");
-  const hand = useTranslations("handover");
+  const c = useTranslations("common");
+  const catT = useTranslations("categories");
+  const tagT = useTranslations("fitTags");
+  const urgT = useTranslations("urgency");
+  const handT = useTranslations("handover");
   const router = useRouter();
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
   const [serverError, setServerError] = useState("");
+
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       category: "STAPLE_FOOD",
-      householdSize: 1,
-      days: 1,
+      householdSize: 3,
+      days: 7,
       fitTags: [],
-      urgency: "NORMAL",
+      urgency: "URGENT",
       handoverMode: "PICKUP_POINT",
       privateNote: "",
       assisted: false,
-      consentRecorded: false,
+      consentRecorded: true,
     },
   });
+
+  const category = useWatch({ control, name: "category" });
+  const urgency = useWatch({ control, name: "urgency" });
+  const handoverMode = useWatch({ control, name: "handoverMode" });
+  const selectedTags = useWatch({ control, name: "fitTags" }) ?? [];
+  const note = useWatch({ control, name: "privateNote" }) ?? "";
+
+  const urgencyOptions = useMemo(
+    () => [
+      { value: "URGENT", label: urgT("URGENT"), className: "urgent", icon: "/brand/ic-lightning.svg" },
+      { value: "IMPORTANT", label: t("important"), className: "important", icon: "/brand/ic-urgent_siren.svg" },
+      { value: "NORMAL", label: urgT("NORMAL"), className: "normal", icon: "/brand/ic-info.svg" },
+    ] as const,
+    [urgT, t],
+  );
+
+  function toggleTag(value: string) {
+    const next = selectedTags.includes(value)
+      ? selectedTags.filter((tag) => tag !== value)
+      : [...selectedTags, value];
+    setValue("fitTags", next, { shouldValidate: true });
+  }
+
   const submit = handleSubmit(async (values) => {
     setServerError("");
     if (!communityId) {
@@ -77,92 +130,191 @@ export default function NewRequestPage() {
   });
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="mt-2 text-sm text-neutral-600">
-        {t("privacy")}
-      </p>
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-5" noValidate>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">{l("category")}</legend>
-          <select aria-label={l("category")} {...register("category")} className="rounded-md border border-neutral-300 px-3 py-2">
-            <option value="STAPLE_FOOD">{cat("STAPLE_FOOD")}</option>
-            <option value="COOKED_MEAL">{cat("COOKED_MEAL")}</option>
-            <option value="BABY_OR_SPECIAL_FOOD">{cat("BABY_OR_SPECIAL_FOOD")}</option>
-          </select>
-        </fieldset>
-        <div className="grid grid-cols-2 gap-4">
-          <TextField
-            id="householdSize"
-            label={l("householdSize")}
-            type="number"
-            min={1}
-            max={20}
-            error={errors.householdSize?.message}
-            {...register("householdSize", { valueAsNumber: true })}
-          />
-          <TextField
-            id="days"
-            label={l("days")}
-            type="number"
-            min={1}
-            max={30}
-            error={errors.days?.message}
-            {...register("days", { valueAsNumber: true })}
-          />
+    <main className="request-form-page">
+      <div className="request-form-inner">
+        <div className="request-form-top">
+          <Link href="/butuh" className="form-back" aria-label={c("back")}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </Link>
         </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">{l("fitTags")}</legend>
-          {["SOFT_FOOD", "NO_SPICY", "EASY_TO_OPEN"].map((tag) => (
-            <label key={tag} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" value={tag} {...register("fitTags")} />
-              {tags(tag)}
+
+        <header className="request-form-header">
+          <h1>{t("pageTitle")}</h1>
+          <p>{t("pageSubtitle")}</p>
+        </header>
+
+        <form onSubmit={submit} noValidate>
+          <section className="form-section-card">
+            <p className="form-section-label">{l("category")}<span className="req">*</span></p>
+            <div className="form-category-grid">
+              {CATEGORY_OPTIONS.map((option) => {
+                const active = category === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`form-category-option${active ? " active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setValue("category", option.value, { shouldValidate: true })}
+                  >
+                    <span className="form-check-badge" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <Image src={option.icon} alt="" width={56} height={56} />
+                    <span>{catT(option.value)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="form-section-card form-split-card">
+            <div className="form-split-col">
+              <label htmlFor="householdSize" className="form-split-label">
+                <span className="form-label-icon" aria-hidden="true" />
+                {l("householdSize")}<span className="req">*</span>
+              </label>
+              <div className="form-select-box">
+                <select id="householdSize" {...register("householdSize", { valueAsNumber: true })}>
+                  {PEOPLE_OPTIONS.map((n) => <option key={n} value={n}>{t("peopleOption", { count: n })}</option>)}
+                </select>
+                <span className="form-chevron" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="form-split-col">
+              <label htmlFor="days" className="form-split-label">
+                <span className="form-label-icon form-label-icon-calendar" aria-hidden="true" />
+                {l("days")}<span className="req">*</span>
+              </label>
+              <div className="form-select-box">
+                <select id="days" {...register("days", { valueAsNumber: true })}>
+                  {DAY_OPTIONS.map((n) => <option key={n} value={n}>{t("dayOption", { count: n })}</option>)}
+                </select>
+                <span className="form-chevron" aria-hidden="true" />
+              </div>
+            </div>
+          </section>
+
+          <section className="form-section-card">
+            <p className="form-section-label">
+              <span className="form-label-icon form-label-icon-siren" aria-hidden="true" />
+              {l("urgency")}<span className="req">*</span>
+            </p>
+            <div className="form-urgency-grid">
+              {urgencyOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`form-urgency-pill ${option.className}${urgency === option.value ? " active" : ""}`}
+                  aria-pressed={urgency === option.value}
+                  onClick={() => setValue("urgency", option.value, { shouldValidate: true })}
+                >
+                  <span className="form-urgency-content">
+                    <Image src={option.icon} alt="" aria-hidden="true" width={14} height={14} className="form-urgency-icon" />
+                    <span>{option.label}</span>
+                    {urgency === option.value ? (
+                      <span className="form-pill-check" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="form-section-card">
+            <p className="form-section-label">
+              <span className="form-label-icon form-label-icon-pin" aria-hidden="true" />
+              {l("handover")}<span className="req">*</span>
+            </p>
+            <div className="form-method-grid">
+              <button
+                type="button"
+                className={`form-method-btn${handoverMode === "PICKUP_POINT" ? " active" : ""}`}
+                aria-pressed={handoverMode === "PICKUP_POINT"}
+                onClick={() => setValue("handoverMode", "PICKUP_POINT", { shouldValidate: true })}
+              >
+                <span className="form-check-badge" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                <span className="form-label-icon form-label-icon-pin" aria-hidden="true" />
+                {handT("PICKUP_POINT")}
+              </button>
+              <button
+                type="button"
+                className={`form-method-btn${handoverMode === "DOOR_DELIVERY" ? " active" : ""}`}
+                aria-pressed={handoverMode === "DOOR_DELIVERY"}
+                onClick={() => setValue("handoverMode", "DOOR_DELIVERY", { shouldValidate: true })}
+              >
+                <span className="form-check-badge" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                <span className="form-label-icon form-label-icon-home" aria-hidden="true" />
+                {handT("DOOR_DELIVERY")}
+              </button>
+            </div>
+          </section>
+
+          <section className="form-section-card">
+            <p className="form-section-label">
+              <span className="form-label-icon form-label-icon-tag" aria-hidden="true" />
+              {l("fitTags")} <span className="opt">{t("optional")}</span>
+            </p>
+            <div className="form-chip-wrap">
+              {FIT_TAGS.map((tag) => {
+                const active = selectedTags.includes(tag.value);
+                return (
+                  <button
+                    key={tag.value}
+                    type="button"
+                    className={`form-need-chip${active ? " checked" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => toggleTag(tag.value)}
+                  >
+                    <span className="form-chip-box" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    </span>
+                    <span className={`form-chip-icon${tag.colored ? " colored" : ""}`} style={{ backgroundImage: `url(${tag.icon})` }} aria-hidden="true" />
+                    {tagT(tag.value)}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="form-section-card">
+            <label htmlFor="privateNote" className="form-section-label">
+              <span className="form-label-icon form-label-icon-doc" aria-hidden="true" />
+              {t("privateTitle")}<span className="req">*</span>
             </label>
-          ))}
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">{l("urgency")}</legend>
-          {[
-            ["NORMAL", urg("NORMAL")],
-            ["URGENT", urg("URGENT")],
-          ].map(([value, label]) => (
-            <label key={value} className="flex items-center gap-2 text-sm">
-              <input type="radio" value={value} {...register("urgency")} />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">{l("handover")}</legend>
-          {[
-            ["PICKUP_POINT", hand("PICKUP_POINT")],
-            ["DOOR_DELIVERY", hand("DOOR_DELIVERY")],
-          ].map(([value, label]) => (
-            <label key={value} className="flex items-center gap-2 text-sm">
-              <input type="radio" value={value} {...register("handoverMode")} />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register("assisted")} />
-          {t("assisted")}
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register("consentRecorded")} />
-          {t("consent")}
-        </label>
-        <TextField
-          id="privateNote"
-          label={l("privateNote")}
-          error={errors.privateNote?.message}
-          {...register("privateNote")}
-        />
-        {serverError ? <Notice>{serverError}</Notice> : null}
-        <PrimaryButton type="submit" disabled={isSubmitting}>
-          {a("submitRequest")}
-        </PrimaryButton>
-      </form>
+            <textarea
+              id="privateNote"
+              className="form-textarea"
+              maxLength={500}
+              placeholder={t("privatePlaceholder")}
+              {...register("privateNote")}
+            />
+            <p className="form-char-count">{note.length}/500</p>
+            {errors.privateNote ? <Notice>{t("noteRequired")}</Notice> : null}
+          </section>
+
+          <label className="form-consent">
+            <input type="checkbox" className="form-consent-box" {...register("consentRecorded")} required />
+            <span>{t("consentText")}</span>
+          </label>
+
+          {serverError ? <Notice>{serverError}</Notice> : null}
+
+          <button type="submit" className="form-submit" disabled={isSubmitting}>
+            <span className="form-submit-icon" aria-hidden="true" />
+            {isSubmitting ? t("submitting") : t("submit")}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

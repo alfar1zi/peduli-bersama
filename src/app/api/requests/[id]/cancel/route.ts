@@ -24,15 +24,25 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     );
     if (!isRequester && !isCoordinator) throw new AuthError("Not allowed", 403);
 
-    const decision = transition(row.state, "CANCEL", isRequester ? "MEMBER" : "COORDINATOR");
-    if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: 409 });
+    const roles = [
+      ...(isRequester ? (["MEMBER"] as const) : []),
+      ...(isCoordinator ? (["COORDINATOR"] as const) : []),
+    ];
+    const attempts = roles.map((role) => transition(row.state, "CANCEL", role));
+    const decision = attempts.find((result) => result.ok);
+    if (!decision || !decision.ok) {
+      const failure = attempts.find((result) => !result.ok);
+      const error = failure && !failure.ok ? failure.error : "Not allowed";
+      return NextResponse.json({ error }, { status: 409 });
+    }
 
     await db.transaction(async (tx) => {
-      await tx.update(requests).set({
-        state: decision.next,
-        closeOutcome: decision.closeOutcome,
-        closedAt: new Date(),
-      }).where(eq(requests.id, id));
+      const updated = await tx
+        .update(requests)
+        .set({ state: decision.next, closeOutcome: decision.closeOutcome, closedAt: new Date() })
+        .where(and(eq(requests.id, id), eq(requests.state, row.state)))
+        .returning({ id: requests.id });
+      if (updated.length === 0) throw new Error("STATE_CHANGED");
       await tx.update(claims)
         .set({ status: "RELEASED" })
         .where(and(eq(claims.requestId, id), inArray(claims.status, ["ACTIVE", "COMPLETED"])));
