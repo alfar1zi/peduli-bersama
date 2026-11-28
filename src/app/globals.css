@@ -559,6 +559,10 @@ body:has(main.ramp) {
     font-weight: 500;
   }
 
+  /* The wrapper is the focus indicator. A second ring on the inner input
+     would draw a brown box inside the green one. */
+  .auth-field:focus-within input:focus-visible { outline: none; }
+
   .auth-field input::placeholder {
     color: #7c8781;
     font-weight: 400;
@@ -678,6 +682,10 @@ body:has(main.ramp) {
     color: #7c8781;
     font-weight: 400;
   }
+
+  /* Wrapper owns the focus ring; suppress the inner brown outline. */
+  .auth-input:focus-within input:focus-visible,
+  .auth-input:focus-within select:focus-visible { outline: none; }
 
   .auth-input select {
     appearance: none;
