@@ -163,6 +163,20 @@ body:has(main.ramp) {
   outline-offset: 2px;
 }
 
+/* Wrappers below paint their own green focus ring. Suppress the global
+   outline on their inner controls so it does not draw a second brown box.
+   These live outside @layer on purpose: unlayered rules beat layered ones. */
+.auth-field:focus-within input:focus-visible,
+.auth-input:focus-within input:focus-visible,
+.auth-input:focus-within select:focus-visible,
+.filter-select:focus-within select:focus-visible,
+.form-select-box:focus-within select:focus-visible,
+.form-textarea:focus-visible,
+.tips-field textarea:focus-visible,
+.tips-field input:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: var(--color-brick-100);
   color: var(--color-ink-900);
