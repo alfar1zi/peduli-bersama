@@ -5,7 +5,7 @@ import { canRequestOtp, loadLoginContext } from "@/lib/auth/login";
 import { verifyOtp } from "@/lib/auth/otp";
 import { allow } from "@/lib/auth/rate-limit";
 import { getDb } from "@/lib/db";
-import { invites, memberships, otpCodes, users } from "@/lib/db/schema";
+import { communities, invites, memberships, otpCodes, users } from "@/lib/db/schema";
 
 const credentialsSchema = z.object({
   phone: z.string().min(8).max(20),
@@ -60,7 +60,22 @@ export async function authorizeCredentials(raw: unknown): Promise<AuthorizedUser
   if (!allow(`login-verify:${phoneHash}`, verifyLimit, 15 * 60 * 1000)) return null;
 
   const context = await loadLoginContext(db, phoneHash);
-  if (!canRequestOtp(context)) return null;
+  const eligible = canRequestOtp(context);
+  // In demo mode any phone can sign in with 000000. An unknown number joins
+  // the sample community so the flow has real data to show on video.
+  let autoCommunityId: string | undefined;
+  if (!eligible) {
+    if (!demoLogin) return null;
+    const demoCommunity = (
+      await db
+        .select({ id: communities.id })
+        .from(communities)
+        .orderBy(communities.createdAt)
+        .limit(1)
+    )[0];
+    if (!demoCommunity) return null;
+    autoCommunityId = demoCommunity.id;
+  }
 
   const now = new Date();
   let userId: string | undefined;
@@ -76,6 +91,13 @@ export async function authorizeCredentials(raw: unknown): Promise<AuthorizedUser
           .values({ phoneEnc: encryptPhone(phone), phoneHash, displayName: "Warga" })
           .returning({ id: users.id })
       )[0].id;
+    }
+
+    if (autoCommunityId && userId) {
+      await tx
+        .insert(memberships)
+        .values({ communityId: autoCommunityId, userId, role: "MEMBER", status: "ACTIVE" })
+        .onConflictDoNothing();
     }
 
     if (context.invite) {
