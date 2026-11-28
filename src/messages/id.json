@@ -126,7 +126,7 @@
     },
     "newRequest": {
       "title": "Ajukan bantuan",
-      "privacy": "Hanya koordinator yang melihat siapa anda dan catatan pribadi anda.",
+      "privacy": "Nomor telepon disimpan sebagai hash, bukan teks biasa.",
       "assisted": "Saya mengajukan untuk orang lain",
       "consent": "Persetujuan sudah tercatat",
       "noCommunity": "Komunitas belum tersedia.",
@@ -230,7 +230,17 @@
       "growth": "+{count}%",
       "weekAgo3": "3 minggu lalu",
       "weekNow": "Minggu ini",
-      "demoNote": "Angka di halaman ini berasal dari data contoh."
+      "demoNote": "Angka di halaman ini berasal dari data contoh.",
+      "actREQUEST_DECLINED": "Permintaan ditolak",
+      "actREQUEST_CANCELLED": "Permintaan dibatalkan",
+      "actREQUEST_EXPIRED": "Permintaan kedaluwarsa",
+      "actREQUEST_DELIVERED": "Bantuan diterima",
+      "actCLAIM_RELEASED": "Bantuan dilepas",
+      "actCLAIM_EXPIRED": "Bantuan kedaluwarsa",
+      "actCLAIM_BLOCKED_DUPLICATE": "Klaim ganda dicegah",
+      "actTIP_RECEIVED": "Laporan warga masuk",
+      "actASK_INFO": "Pertanyaan diajukan",
+      "actANSWER_INFO": "Pertanyaan dijawab"
     },
     "coordinatorTips": {
       "title": "Laporan masuk",
@@ -242,13 +252,13 @@
     },
     "invites": {
       "title": "Undang anggota",
-      "privacy": "Nomor telepon disimpan sebagai hash. Tidak ada SMS yang dikirim.",
+      "privacy": "Nomor telepon disimpan sebagai hash, bukan teks biasa.",
       "done": "Undangan dibuat.",
       "failed": "Undangan gagal dibuat.",
       "pageTitle": "Undang Anggota",
       "pageSubtitle": "Ajak warga lain bergabung untuk saling membantu di komunitas kita.",
       "inviteTitle": "Undang Warga",
-      "inviteHelp": "Nomor telepon disimpan sebagai hash. Tidak ada SMS yang dikirim.",
+      "inviteHelp": "Nomor telepon disimpan sebagai hash, bukan teks biasa.",
       "membersTitle": "Anggota Komunitas",
       "membersUnit": "anggota",
       "activityTitle": "Aktivitas Undangan",
@@ -288,10 +298,11 @@
       "registeredNote": "Masukkan nomor yang telah terdaftar di komunitas oleh koordinator. Jika nomor belum terdaftar, silakan hubungi koordinator komunitas anda."
     },
     "verify": {
-      "title": "Masukkan kode",
-      "help": "Kode enam digit untuk {phone}.",
-      "demo": "Kode:",
-      "failed": "Kode salah, kedaluwarsa, atau nomor tidak terdaftar."
+      "title": "Masuk demo",
+      "help": "Untuk {phone}. Gunakan kode 000000 untuk masuk.",
+      "demo": "Kode demo:",
+      "failed": "Kode salah atau nomor tidak terdaftar.",
+      "backToLogin": "Kembali ke masuk"
     },
     "pending": {
       "membershipTitle": "Keanggotaan menunggu persetujuan",
@@ -416,7 +427,7 @@
     },
     "tips": {
       "title": "Laporan privat",
-      "privacy": "Hanya koordinator yang melihat laporan ini. Tidak ada kartu umum yang dibuat.",
+      "privacy": "Nomor telepon disimpan sebagai hash, bukan teks biasa.",
       "done": "Laporan terkirim.",
       "failed": "Gagal mengirim.",
       "tooShort": "Tulis sesuatu",
@@ -455,7 +466,8 @@
       "tooLarge": "{name} lebih dari 10 MB.",
       "failed": "Pengajuan gagal dikirim. Coba lagi.",
       "submit": "Kirim pengajuan",
-      "submitting": "Mengirim pengajuan"
+      "submitting": "Mengirim pengajuan",
+      "changeRole": "Ganti peran"
     },
     "redeem": {
       "title": "Undangan Komunitas",
@@ -488,7 +500,7 @@
     "tagline": "Bersama saling peduli, berbagi, dan menguatkan.",
     "askCta": "Minta bantuan",
     "helpCta": "Bantu tetangga",
-    "privacy": "Hanya koordinator yang tahu nama dan alamat anda",
+    "privacy": "Nomor telepon disimpan sebagai hash, bukan teks biasa.",
     "seeAll": "Lihat semua",
     "record": "Catatan bantuan anda",
     "recordEmpty": "Belum ada permintaan",
