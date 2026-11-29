@@ -598,7 +598,16 @@
       "signIn": "Masuk",
       "signingIn": "Memproses...",
       "signInFailed": "Email atau kata sandi salah.",
-      "signOut": "Keluar"
+      "signOut": "Keluar",
+      "pendingShort": "menunggu",
+      "approvedShort": "disetujui",
+      "rejectedShort": "ditolak",
+      "stale": "menunggu lebih dari 2 hari",
+      "position": "Posisi",
+      "community": "Komunitas",
+      "all": "Semua",
+      "openFile": "Buka berkas",
+      "close": "Tutup"
     }
   },
   "age": {

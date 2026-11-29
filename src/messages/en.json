@@ -598,7 +598,16 @@
       "signIn": "Sign in",
       "signingIn": "Signing in...",
       "signInFailed": "Wrong email or password.",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "pendingShort": "pending",
+      "approvedShort": "approved",
+      "rejectedShort": "rejected",
+      "stale": "waiting more than 2 days",
+      "position": "Position",
+      "community": "Community",
+      "all": "All",
+      "openFile": "Open file",
+      "close": "Close"
     }
   },
   "age": {

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -45,27 +45,25 @@ export async function GET(
       .limit(1);
     if (!application) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
 
-    // POST writes `${index}-${checksum.slice(0,12)}` in insertion order, with
-    // no createdAt ordering implied. Recover the index with createdAt+id as
-    // the stable tie-breaker, matching the write order for a single request.
-    const siblings = await db
-      .select({ id: coordinatorApplicationFiles.id })
-      .from(coordinatorApplicationFiles)
-      .where(eq(coordinatorApplicationFiles.applicationId, id))
-      .orderBy(coordinatorApplicationFiles.createdAt, coordinatorApplicationFiles.id);
-    const index = siblings.findIndex((item) => item.id === fileId);
-    if (index < 0) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
-
-    const diskName = `${index}-${file.checksum.slice(0, 12)}`;
+    // POST writes `${index}-${checksum.slice(0,12)}`. The index comes from the
+    // multipart order, which is not guaranteed to match row createdAt, so
+    // locate the file by its checksum suffix instead of guessing the index.
+    const directory = path.join(
+      process.env.COORDINATOR_DOC_DIR ?? path.join(process.cwd(), "local-data", "coordinator-docs"),
+      id,
+    );
+    const suffix = `-${file.checksum.slice(0, 12)}`;
+    let diskName: string | undefined;
+    try {
+      const names = await readdir(directory);
+      diskName = names.find((name) => name.endsWith(suffix));
+    } catch {
+      return NextResponse.json({ error: "FILE_MISSING" }, { status: 404 });
+    }
+    if (!diskName) return NextResponse.json({ error: "FILE_MISSING" }, { status: 404 });
     let bytes: Buffer;
     try {
-      bytes = await readFile(
-        path.join(
-          process.env.COORDINATOR_DOC_DIR ?? path.join(process.cwd(), "local-data", "coordinator-docs"),
-          id,
-          diskName,
-        ),
-      );
+      bytes = await readFile(path.join(directory, diskName));
     } catch {
       return NextResponse.json({ error: "FILE_MISSING" }, { status: 404 });
     }

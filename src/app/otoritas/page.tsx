@@ -46,6 +46,10 @@ export default function AuthorityPage() {
   const [password, setPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [filterPosition, setFilterPosition] = useState("all");
+  const [filterCommunity, setFilterCommunity] = useState("all");
+  const [previewFile, setPreviewFile] = useState<{ url: string; mime: string; name: string } | null>(null);
+  const [now] = useState(() => Date.now());
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(() => ({
@@ -53,7 +57,15 @@ export default function AuthorityPage() {
     disetujui: items.filter((a) => a.status === "APPROVED").length,
     ditolak: items.filter((a) => a.status === "REJECTED").length,
   }), [items]);
-  const visible = items.filter((a) => a.status === TABS.find((x) => x.key === tab)!.status);
+  const DAY = 86_400_000;
+  const stale = items.filter((a) => a.status === "SUBMITTED" && now - new Date(a.createdAt).getTime() > 2 * DAY).length;
+  const positions = useMemo(() => [...new Set(items.map((a) => a.position))].sort(), [items]);
+  const communities = useMemo(() => [...new Set(items.map((a) => a.communityName))].sort(), [items]);
+  const visible = items.filter((a) =>
+    a.status === TABS.find((x) => x.key === tab)!.status &&
+    (filterPosition === "all" || a.position === filterPosition) &&
+    (filterCommunity === "all" || a.communityName === filterCommunity),
+  );
 
   async function decide(id: string, decision: "APPROVE" | "REJECT") {
     if (busy) return;
@@ -123,6 +135,30 @@ export default function AuthorityPage() {
         ))}
       </div>
 
+      <div className="authority-summary" role="status">
+        <span><strong>{counts.menunggu}</strong> {t("pendingShort")}</span>
+        <span><strong>{counts.disetujui}</strong> {t("approvedShort")}</span>
+        <span><strong>{counts.ditolak}</strong> {t("rejectedShort")}</span>
+        {stale > 0 ? <span className="stale">{stale} {t("stale")}</span> : null}
+      </div>
+
+      <div className="authority-filters">
+        <label>
+          <span>{t("position")}</span>
+          <select value={filterPosition} onChange={(e) => setFilterPosition(e.target.value)}>
+            <option value="all">{t("all")}</option>
+            {positions.map((p) => <option key={p} value={p}>{POSITION_LABEL[p] ?? p}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>{t("community")}</span>
+          <select value={filterCommunity} onChange={(e) => setFilterCommunity(e.target.value)}>
+            <option value="all">{t("all")}</option>
+            {communities.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      </div>
+
       {actionError ? <p role="alert" className="authority-error">{actionError}</p> : null}
       {error ? <p role="alert" className="authority-error">{t("failed")}</p> : null}
       {isLoading ? <p role="status" className="authority-empty">{t("loading")}</p> : null}
@@ -142,13 +178,16 @@ export default function AuthorityPage() {
             {openId === a.id ? (
               <div className="authority-detail">
                 {a.files.length === 0 ? <p className="authority-empty">{t("noFiles")}</p> : (
-                  <ul>{a.files.map((f) => (
-                    <li key={f.id}>
-                      <a href={`/api/coordinator/applications/${a.id}/files/${f.id}`} target="_blank" rel="noreferrer">
-                        {f.fileName} · {Math.round(f.byteSize / 1024)} KB
-                      </a>
-                    </li>
-                  ))}</ul>
+                  <ul>{a.files.map((f) => {
+                    const url = `/api/coordinator/applications/${a.id}/files/${f.id}`;
+                    return (
+                      <li key={f.id}>
+                        <button type="button" className="authority-file" onClick={() => setPreviewFile({ url, mime: f.mimeType, name: f.fileName })}>
+                          {f.mimeType === "application/pdf" ? "PDF" : "JPG"} · {f.fileName} · {Math.round(f.byteSize / 1024)} KB
+                        </button>
+                      </li>
+                    );
+                  })}</ul>
                 )}
                 {a.status === "SUBMITTED" ? (
                   <div className="authority-actions">
@@ -161,6 +200,25 @@ export default function AuthorityPage() {
           </li>
         ))}
       </ul>
+
+      {previewFile ? (
+        <div className="authority-preview" role="dialog" aria-label={previewFile.name}>
+          <div className="authority-preview-head">
+            <strong>{previewFile.name}</strong>
+            <div>
+              <a href={previewFile.url} target="_blank" rel="noreferrer">{t("openFile")}</a>
+              <button type="button" onClick={() => setPreviewFile(null)} aria-label={t("close")}>×</button>
+            </div>
+          </div>
+          {previewFile.mime === "application/pdf" ? (
+            <iframe src={previewFile.url} title={previewFile.name} />
+          ) : (
+            // Blob URL is local; a plain img is correct here.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previewFile.url} alt={previewFile.name} />
+          )}
+        </div>
+      ) : null}
     </main>
   );
 }
