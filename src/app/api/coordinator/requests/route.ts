@@ -1,10 +1,16 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
+import { decryptPhone } from "@/lib/auth/crypto";
 import { requireCoordinator } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { askInfoMeta } from "@/lib/domain/eventMeta";
-import { events, needers, requests } from "@/lib/db/schema";
+import { events, needers, requests, users } from "@/lib/db/schema";
+
+/** Coordinators see enough of the phone to confirm identity, not the whole number. */
+function maskPhone(phone: string): string {
+  return phone.length > 4 ? `${"•".repeat(phone.length - 4)}${phone.slice(-4)}` : phone;
+}
 
 export async function GET(request: Request) {
   try {
@@ -19,6 +25,16 @@ export async function GET(request: Request) {
       .innerJoin(needers, eq(requests.neederId, needers.id))
       .where(eq(requests.communityId, communityId))
       .orderBy(desc(requests.urgency), requests.submittedAt);
+
+    const userIds = rows
+      .map(({ request, needer }) => needer.userId ?? request.createdByUserId)
+      .filter((id): id is string => Boolean(id));
+    const identityRows = userIds.length
+      ? await db.select({ id: users.id, displayName: users.displayName, phoneEnc: users.phoneEnc })
+          .from(users)
+          .where(inArray(users.id, userIds))
+      : [];
+    const identityById = new Map(identityRows.map((row) => [row.id, row]));
 
     const questions = await db
       .select()
@@ -47,6 +63,16 @@ export async function GET(request: Request) {
           consentStatus: needer.consentStatus,
           consentMethod: needer.consentMethod,
           cannotLeaveHome: needer.cannotLeaveHome,
+          displayName: (() => {
+            const id = needer.userId ?? item.createdByUserId;
+            return id ? identityById.get(id)?.displayName ?? null : null;
+          })(),
+          phone: (() => {
+            const id = needer.userId ?? item.createdByUserId;
+            const enc = id ? identityById.get(id)?.phoneEnc : null;
+            if (!enc) return null;
+            try { return maskPhone(decryptPhone(enc)); } catch { return null; }
+          })(),
         },
       })),
     });

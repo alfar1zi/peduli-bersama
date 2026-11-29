@@ -23,6 +23,8 @@ interface Detail {
   handoverMode: string;
   privateNote: string | null;
   neederLabel: string | null;
+  applicantName: string | null;
+  applicantPhone: string | null;
   question: string | null;
   answer: string | null;
   closeOutcome: string | null;
@@ -481,6 +483,8 @@ export default function RequestDetailPage() {
                 </span>
               </div>
               <p className="applicant-name">{detail.neederLabel ?? t("self")}</p>
+              {detail.applicantName ? <p className="applicant-identity">{detail.applicantName}</p> : null}
+              {detail.applicantPhone ? <p className="applicant-identity">{detail.applicantPhone}</p> : null}
               <p className="applicant-time">
                 {t("submitted", { date: labels.dateText(detail.submittedAt ?? "") })}
               </p>

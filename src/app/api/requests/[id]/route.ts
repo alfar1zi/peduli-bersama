@@ -1,11 +1,20 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
+import { decryptPhone } from "@/lib/auth/crypto";
 import { requireMember, requireUser } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { askInfoMeta, answerInfoMeta } from "@/lib/domain/eventMeta";
-import { claims, events, needers, requests, savedRequests } from "@/lib/db/schema";
+import { claims, events, needers, requests, savedRequests, users } from "@/lib/db/schema";
 import { toMemberNeedCard } from "@/lib/dto/request";
+
+/** Coordinator-only identity view. Masked so the full number stays private. */
+function maskedIdentity(phoneEnc: string): string {
+  try {
+    const phone = decryptPhone(phoneEnc);
+    return phone.length > 4 ? `${"•".repeat(phone.length - 4)}${phone.slice(-4)}` : phone;
+  } catch { return ""; }
+}
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,6 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!row) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
 
     const needer = (await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1))[0];
+
     const isRequester = needer?.userId === context.user.id || row.createdByUserId === context.user.id;
     const isCoordinator = context.memberships.some(
       (item) =>
@@ -23,6 +33,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         item.role === "COORDINATOR" &&
         item.status === "ACTIVE",
     );
+
+    let identity: { displayName: string; phone: string } | null = null;
+    if (isCoordinator) {
+      const userId = needer?.userId ?? row.createdByUserId;
+      if (userId) {
+        const person = (await db.select({ displayName: users.displayName, phoneEnc: users.phoneEnc })
+          .from(users).where(eq(users.id, userId)).limit(1))[0];
+        if (person) identity = { displayName: person.displayName, phone: maskedIdentity(person.phoneEnc) };
+      }
+    }
 
     // Saving is a per-viewer fact, so it rides along with the payload instead
     // of costing the screen a second request on open.
@@ -65,6 +85,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         handoverMode: row.handoverMode,
         privateNote: row.privateNote,
         neederLabel: needer?.privateLabel ?? null,
+        applicantName: identity?.displayName ?? null,
+        applicantPhone: identity?.phone ?? null,
         question: question?.success ? question.data.question : null,
         answer: answer?.success ? answer.data.answer : null,
         closeOutcome: row.closeOutcome,

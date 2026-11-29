@@ -19,7 +19,7 @@ interface QueueItem {
   privateNote: string | null;
   question: string | null;
   submittedAt: string;
-  needer: { privateLabel: string; consentStatus: string; consentMethod: string | null };
+  needer: { privateLabel: string; consentStatus: string; consentMethod: string | null; displayName: string | null; phone: string | null };
 }
 
 type TabKey = "menunggu" | "disetujui" | "ditolak";
@@ -124,13 +124,19 @@ export default function QueuePage() {
                   </span>
                   <span className="queue-info">
                     <span className="queue-title-row">
-                      <span className="queue-title">{item.needer.privateLabel}</span>
+                      <span className="queue-title">{item.needer.displayName ?? item.needer.privateLabel}</span>
                       <span className={`queue-urgency ${badge.tone}`} style={badge.tone === "netral" ? { backgroundColor: "#f1f4f2", color: "#4f6156" } : undefined}>
                         <span className="queue-urgency-icon" style={{ WebkitMaskImage: `url(${badge.icon})`, maskImage: `url(${badge.icon})` }} aria-hidden="true" />
                         {badge.label}
                       </span>
                     </span>
                     <span className="queue-badges">
+                      {item.needer.phone ? (
+                        <span className="queue-meta-badge">
+                          <span className="queue-meta-icon clock" aria-hidden="true" />
+                          {item.needer.phone}
+                        </span>
+                      ) : null}
                       <span className="queue-meta-badge">
                         <span className="queue-meta-icon users" aria-hidden="true" />
                         {t("peopleDays", { people: item.householdSize, days: item.days })}
