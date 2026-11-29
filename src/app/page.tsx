@@ -36,8 +36,16 @@ export default function EntryPage() {
 
   useEffect(() => {
     if (!ready || me.isLoading) return;
-    const signedIn = Boolean(me.data?.user);
-    const go = setTimeout(() => router.replace(signedIn ? "/dashboard" : "/masuk"), 120);
+    // The server owns the role. A session with an ACTIVE membership goes
+    // straight into the app; /dashboard picks the resident or coordinator
+    // surface from that same membership. A session still waiting for approval
+    // lands on the pending screen, never on an empty dashboard.
+    let destination = "/masuk";
+    if (me.data?.user) {
+      const active = me.data.communities.some((item) => item.status === "ACTIVE");
+      destination = active ? "/dashboard" : "/menunggu-persetujuan";
+    }
+    const go = setTimeout(() => router.replace(destination), 120);
     return () => clearTimeout(go);
   }, [ready, me.isLoading, me.data, router]);
 
