@@ -1,0 +1,1 @@
+ALTER TABLE "coordinator_application_files" ADD COLUMN "bytes" "bytea";

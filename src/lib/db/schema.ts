@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   check,
   index,
   integer,
@@ -400,6 +401,9 @@ export const coordinatorApplicationFiles = pgTable(
     mimeType: text("mime_type").notNull(),
     byteSize: integer("byte_size").notNull(),
     checksum: text("checksum").notNull(),
+    bytes: customType<{ data: Buffer; driverData: Buffer }>({
+      dataType() { return "bytea"; },
+    })("bytes"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("coordinator_application_files_application_idx").on(table.applicationId)],

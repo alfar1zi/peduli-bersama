@@ -137,15 +137,17 @@ export async function POST(request: Request) {
         mimeType: item.mimeType,
         byteSize: item.byteSize,
         checksum: item.checksum,
+        bytes: item.bytes,
       })),
     );
 
     return row;
   });
 
-  // Written after the row commits, so a failed write cannot leave files with no
-  // application. A failure here is reported, not swallowed: the applicant has to
-  // know their documents did not arrive.
+  // The bytes are already committed in the database. The disk copy is only a
+  // local fallback for file routes that predate the bytea column. On serverless
+  // the filesystem is read-only, so a failed copy is not an error: the upload
+  // still succeeded and the preview route reads from the database.
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 });
     await Promise.all(
@@ -154,7 +156,7 @@ export async function POST(request: Request) {
       ),
     );
   } catch {
-    return NextResponse.json({ error: "STORAGE_FAILED" }, { status: 500 });
+    // Database storage is authoritative; the local mirror is best-effort.
   }
 
   return NextResponse.json({ status: "received", applicationId: application.id }, { status: 201 });

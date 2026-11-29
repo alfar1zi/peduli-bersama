@@ -43,6 +43,13 @@
       "when": 1795745072951,
       "tag": "0005_wide_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795935803278,
+      "tag": "0006_absurd_wolf_cub",
+      "breakpoints": true
     }
   ]
 }

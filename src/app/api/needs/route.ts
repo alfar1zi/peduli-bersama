@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/api";
@@ -107,7 +107,8 @@ export async function GET(request: Request) {
           eq(requests.communityId, communityId),
           inArray(requests.state, ["VERIFIED", "CLAIMED", "HANDED_OVER", "DELIVERED"]),
         ),
-      );
+      )
+      .orderBy(desc(requests.submittedAt));
 
     return NextResponse.json({
       cards: rows.map((row) => toMemberNeedCard(row)),
