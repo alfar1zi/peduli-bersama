@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
 import { memberships } from "@/lib/db/schema";
+import { AUTHORITY_USER_ID } from "@/lib/auth/authority";
 
 export class AuthError extends Error {
   constructor(
@@ -50,22 +51,14 @@ export async function requireCoordinator(communityId: string) {
 }
 
 /**
- * Superadmin is an out-of-band operator, not an app role. Access is granted
- * only through a per-deployment allowlist. An empty allowlist denies everyone.
- * Plain numbers are hashed on read so the source never holds a phone number.
+ * Authority console uses a dedicated credentials account, not a community
+ * membership or phone allowlist. The account is provisioned via env vars and
+ * cannot be reached through the phone login provider.
  */
-export async function requireSuperAdmin() {
-  const context = await requireUser();
-  const raw = process.env.SUPERADMIN_PHONES?.trim();
-  if (!raw) throw new AuthError("Superadmin access required", 403);
-
-  const { eq } = await import("drizzle-orm");
-  const { users } = await import("@/lib/db/schema");
-  const { hashPhone, normalizePhone } = await import("@/lib/auth/crypto");
-  const allowed = new Set(
-    raw.split(",").map((value) => hashPhone(normalizePhone(value.trim()))).filter(Boolean),
-  );
-  const [row] = await getDb().select({ phoneHash: users.phoneHash }).from(users).where(eq(users.id, context.user.id)).limit(1);
-  if (!row || !allowed.has(row.phoneHash)) throw new AuthError("Superadmin access required", 403);
-  return context;
+export async function requireAuthority() {
+  const session = await auth();
+  if (session?.user?.id !== AUTHORITY_USER_ID) {
+    throw new AuthError("Authority access required", 403);
+  }
+  return { user: { id: AUTHORITY_USER_ID, displayName: "Authority", locale: "id" } };
 }

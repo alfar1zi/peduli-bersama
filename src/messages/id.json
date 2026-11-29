@@ -591,7 +591,14 @@
       "empty": "Belum ada pengajuan pada status ini.",
       "noFiles": "Tidak ada berkas tersimpan.",
       "approve": "Setujui",
-      "reject": "Tolak"
+      "reject": "Tolak",
+      "loginHint": "Masuk dengan akun otoritas untuk memverifikasi koordinator.",
+      "email": "Email",
+      "password": "Kata sandi",
+      "signIn": "Masuk",
+      "signingIn": "Memproses...",
+      "signInFailed": "Email atau kata sandi salah.",
+      "signOut": "Keluar"
     }
   },
   "age": {

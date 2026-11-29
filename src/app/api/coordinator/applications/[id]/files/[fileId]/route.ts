@@ -3,7 +3,7 @@ import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
-import { requireCoordinator } from "@/lib/auth/guards";
+import { requireAuthority } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { coordinatorApplicationFiles, coordinatorApplications } from "@/lib/db/schema";
 
@@ -20,9 +20,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string; fileId: string }> },
 ) {
   try {
-    const communityId = new URL(request.url).searchParams.get("communityId");
-    if (!communityId) return NextResponse.json({ error: "MISSING_COMMUNITY" }, { status: 400 });
-    await requireCoordinator(communityId);
+    await requireAuthority();
 
     const { id, fileId } = await params;
     const db = getDb();

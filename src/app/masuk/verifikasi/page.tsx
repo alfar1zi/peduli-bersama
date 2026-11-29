@@ -52,7 +52,7 @@ export default function VerifyPage() {
   const submit = handleSubmit(async ({ code }) => {
     setNavigating(true);
     setServerError("");
-    const result = await signIn("credentials", { phone, code, redirect: false });
+    const result = await signIn("phone", { phone, code, redirect: false });
     if (result?.error) {
       setServerError(t("failed"));
       return;

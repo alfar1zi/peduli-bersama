@@ -174,8 +174,8 @@ export async function GET() {
   // vitest, which cannot resolve it under Next 16.
   const [{ handleApiError }] = await Promise.all([import("@/lib/api")]);
   try {
-    const [{ requireSuperAdmin }] = await Promise.all([import("@/lib/auth/guards")]);
-    await requireSuperAdmin();
+    const [{ requireAuthority }] = await Promise.all([import("@/lib/auth/guards")]);
+    await requireAuthority();
 
     const db = getDb();
     const rows = await db

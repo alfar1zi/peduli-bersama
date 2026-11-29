@@ -591,7 +591,14 @@
       "empty": "No applications in this status.",
       "noFiles": "No documents stored.",
       "approve": "Approve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "loginHint": "Sign in with the authority account to verify coordinators.",
+      "email": "Email",
+      "password": "Password",
+      "signIn": "Sign in",
+      "signingIn": "Signing in...",
+      "signInFailed": "Wrong email or password.",
+      "signOut": "Sign out"
     }
   },
   "age": {

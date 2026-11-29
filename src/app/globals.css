@@ -4131,3 +4131,12 @@ body:has(main.ramp) {
 /* Out-of-band authority console has no tab bar to clear. */
 body:has(main.authority-page) #main,
 body:has(main.authority-page) { padding-bottom: 0; }
+
+.authority-login { max-width: 420px; margin: 64px auto; padding: 0 16px; }
+.authority-login h1 { color: #132a1c; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.authority-login > p { margin: 6px 0 18px; color: #4b5c52; font-size: 13.5px; }
+.authority-login .auth-card { display: flex; flex-direction: column; gap: 8px; }
+.authority-login input { min-height: 48px; border: 1.5px solid #d5ddd8; border-radius: var(--radius-cta); background: #fff; padding: 0 14px; color: #162e20; font-size: 14.5px; }
+.authority-login input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.authority-logout { min-height: 44px; padding: 0 12px; border: 1.5px solid #c62828; border-radius: var(--radius-cta); background: #fff; color: #c62828; font-size: 12.5px; font-weight: 700; flex: 0 0 auto; }
+.authority-logout:active { background: #a51f1f; color: #fff; }

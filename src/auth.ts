@@ -1,12 +1,19 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authorizeCredentials } from "@/lib/auth/authorize";
+import { authorizeAuthority } from "@/lib/auth/authority";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
+      id: "phone",
       credentials: { phone: {}, code: {} },
       authorize: authorizeCredentials,
+    }),
+    Credentials({
+      id: "authority",
+      credentials: { email: {}, password: {} },
+      authorize: authorizeAuthority,
     }),
   ],
   session: { strategy: "jwt" },

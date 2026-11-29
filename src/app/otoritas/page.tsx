@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { signIn, signOut } from "next-auth/react";
 import useSWR from "swr";
 import { useMemo, useState } from "react";
 import { FlowBack } from "@/components/flow-back";
@@ -41,6 +42,10 @@ export default function AuthorityPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(() => ({
@@ -65,6 +70,39 @@ export default function AuthorityPage() {
     finally { setBusy(false); }
   }
 
+  async function signInAuthority(event: React.FormEvent) {
+    event.preventDefault();
+    setLoginBusy(true); setLoginError("");
+    const result = await signIn("authority", { email, password, redirect: false });
+    setLoginBusy(false);
+    if (result?.error) { setLoginError(t("loginFailed")); return; }
+    await mutate();
+  }
+
+  if (isLoading && !data) {
+    return <main className="authority-page"><p role="status" className="authority-empty">{t("loading")}</p></main>;
+  }
+
+  if (!data) {
+    return (
+      <main className="authority-page">
+        <div className="authority-login">
+          <FlowBack fallback="/" />
+          <h1>{t("title")}</h1>
+          <p>{t("loginHint")}</p>
+          <form onSubmit={signInAuthority} className="auth-card">
+            <label className="auth-label" htmlFor="authority-email">{t("email")}</label>
+            <input id="authority-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <label className="auth-label" htmlFor="authority-password">{t("password")}</label>
+            <input id="authority-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            {loginError ? <p role="alert" className="authority-error">{loginError}</p> : null}
+            <button type="submit" className="auth-submit" disabled={loginBusy}>{loginBusy ? t("signingIn") : t("signIn")}</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="authority-page">
       <header className="authority-header">
@@ -73,6 +111,7 @@ export default function AuthorityPage() {
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
+        <button type="button" className="authority-logout" onClick={() => void signOut({ callbackUrl: "/otoritas" })}>{t("signOut")}</button>
       </header>
 
       <div className="authority-tabs" role="tablist" aria-label={t("title")}>
