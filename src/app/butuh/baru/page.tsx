@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Baby, Basket, BowlFood, BowlSteam, Check, Drop, Info, Package, Pepper } from "@phosphor-icons/react";
+import { Baby, Basket, BowlFood, BowlSteam, CalendarBlank, Check, Drop, House, Info, MapPin, Package, Pepper, Users } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -190,7 +190,7 @@ export default function NewRequestPage() {
             <div className="form-split-card">
               <div className="form-split-col">
                 <label htmlFor="householdSize" className="form-field-label">
-                  <span className="form-label-icon" aria-hidden="true" />
+                  <Users size={16} weight="regular" className="form-label-ic" aria-hidden="true" />
                   {l("householdSize")}<span className="req">*</span>
                 </label>
                 <div className="form-select-box">
@@ -202,7 +202,7 @@ export default function NewRequestPage() {
               </div>
               <div className="form-split-col">
                 <label htmlFor="days" className="form-field-label">
-                  <span className="form-label-icon form-label-icon-calendar" aria-hidden="true" />
+                  <CalendarBlank size={16} weight="regular" className="form-label-ic" aria-hidden="true" />
                   {l("days")}<span className="req">*</span>
                 </label>
                 <div className="form-select-box">
@@ -243,9 +243,9 @@ export default function NewRequestPage() {
                 onClick={() => setValue("handoverMode", "PICKUP_POINT", { shouldValidate: true })}
               >
                 <span className="form-check-badge" aria-hidden="true">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <Check size={10} weight="bold" />
                 </span>
-                <span className="form-label-icon form-label-icon-pin" aria-hidden="true" />
+                <MapPin size={16} weight="regular" className="form-label-ic" aria-hidden="true" />
                 {handT("PICKUP_POINT")}
               </button>
               <button
@@ -255,9 +255,9 @@ export default function NewRequestPage() {
                 onClick={() => setValue("handoverMode", "DOOR_DELIVERY", { shouldValidate: true })}
               >
                 <span className="form-check-badge" aria-hidden="true">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <Check size={10} weight="bold" />
                 </span>
-                <span className="form-label-icon form-label-icon-home" aria-hidden="true" />
+                <House size={16} weight="regular" className="form-label-ic" aria-hidden="true" />
                 {handT("DOOR_DELIVERY")}
               </button>
             </div>

@@ -4212,3 +4212,9 @@ body:has(main.authority-page) { padding-bottom: 0; }
     0 -1px 0 rgb(19 42 28 / 0.06),
     0 -10px 24px -14px rgb(9 58 26 / 0.20);
 }
+
+/* Phosphor glyphs replacing the old background-image sprites. */
+.offer-meta-ic { flex: 0 0 auto; margin-top: 1px; color: #5a6b60; }
+.offer-callout-ic { flex: 0 0 auto; margin-top: 1px; color: var(--color-primary); }
+.form-label-ic { flex: 0 0 auto; color: var(--color-primary-deep); }
+.queue-meta-ic { flex: 0 0 auto; color: var(--color-primary); }

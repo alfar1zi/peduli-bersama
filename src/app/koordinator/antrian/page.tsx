@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Clock, Phone, Users } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
@@ -133,16 +134,16 @@ export default function QueuePage() {
                     <span className="queue-badges">
                       {item.needer.phone ? (
                         <span className="queue-meta-badge">
-                          <span className="queue-meta-icon clock" aria-hidden="true" />
+                          <Phone size={14} weight="regular" className="queue-meta-ic" aria-hidden="true" />
                           {item.needer.phone}
                         </span>
                       ) : null}
                       <span className="queue-meta-badge">
-                        <span className="queue-meta-icon users" aria-hidden="true" />
+                        <Users size={14} weight="regular" className="queue-meta-ic" aria-hidden="true" />
                         {t("peopleDays", { people: item.householdSize, days: item.days })}
                       </span>
                       <span className="queue-meta-badge">
-                        <span className="queue-meta-icon clock" aria-hidden="true" />
+                        <Clock size={14} weight="regular" className="queue-meta-ic" aria-hidden="true" />
                         {t("submittedAt", { date: labels.dateText(item.submittedAt) })}
                       </span>
                     </span>

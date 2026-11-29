@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Baby, Basket, BowlFood, Package } from "@phosphor-icons/react";
+import { Baby, Basket, BowlFood, CalendarBlank, Info, Package, Plus, Trash } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -164,7 +164,7 @@ export default function OffersPage() {
         </div>
 
         <button type="button" className="offer-cta" style={{ height: "auto", minHeight: 48 }} onClick={() => setModalOpen(true)}>
-          <span className="offer-cta-icon" aria-hidden="true" />
+          <Plus size={20} weight="bold" aria-hidden="true" />
           {t("offerCta")}
         </button>
 
@@ -221,11 +221,15 @@ export default function OffersPage() {
 
                     <div className="offer-meta">
                       <span className="offer-meta-item">
-                        <span className={`offer-meta-icon ${offer.quantityText.includes("porsi") ? "cloche" : "box"}`} aria-hidden="true" />
+                        {offer.quantityText.includes("porsi") ? (
+                        <BowlFood size={15} weight="regular" className="offer-meta-ic" aria-hidden="true" />
+                      ) : (
+                        <Package size={15} weight="regular" className="offer-meta-ic" aria-hidden="true" />
+                      )}
                         {offer.quantityText}
                       </span>
                       <span className="offer-meta-item">
-                        <span className="offer-meta-icon calendar" aria-hidden="true" />
+                        <CalendarBlank size={15} weight="regular" className="offer-meta-ic" aria-hidden="true" />
                         {labels.dateText(offer.availableUntil)}
                       </span>
                     </div>
@@ -235,7 +239,7 @@ export default function OffersPage() {
                 {offer.isOwner && offer.status === "OPEN" ? (
                   <div className="offer-actions">
                     <button type="button" className="offer-action cancel" onClick={() => void cancelOffer(offer.id)}>
-                      <span className="offer-action-icon trash" aria-hidden="true" />
+                      <Trash size={15} weight="regular" aria-hidden="true" />
                       {t("cancel")}
                     </button>
                   </div>
@@ -246,7 +250,7 @@ export default function OffersPage() {
         )}
 
         <section className="offer-callout">
-          <span className="offer-callout-icon" aria-hidden="true" />
+          <Info size={20} weight="regular" className="offer-callout-ic" aria-hidden="true" />
           <div>
             <strong>{t("processTitle")}</strong>
             <p>{t("processBody")}</p>
