@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { signIn, signOut } from "next-auth/react";
 import useSWR from "swr";
 import { useMemo, useState } from "react";
-import { FlowBack } from "@/components/flow-back";
+
 import { fetcher } from "@/lib/client/fetcher";
 
 interface ApplicationFile {
@@ -17,6 +17,7 @@ interface ApplicationFile {
 interface Application {
   id: string;
   fullName: string;
+  phone: string;
   position: string;
   communityName: string;
   status: "SUBMITTED" | "APPROVED" | "REJECTED";
@@ -48,8 +49,7 @@ export default function AuthorityPage() {
   const [loginError, setLoginError] = useState("");
   const [filterPosition, setFilterPosition] = useState("all");
   const [filterCommunity, setFilterCommunity] = useState("all");
-  const [previewFile, setPreviewFile] = useState<{ url: string; mime: string; name: string } | null>(null);
-  const [now] = useState(() => Date.now());
+  const [previewFile, setPreviewFile] = useState<{ url: string; mime: string; name: string; error: string } | null>(null);
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(() => ({
@@ -57,8 +57,6 @@ export default function AuthorityPage() {
     disetujui: items.filter((a) => a.status === "APPROVED").length,
     ditolak: items.filter((a) => a.status === "REJECTED").length,
   }), [items]);
-  const DAY = 86_400_000;
-  const stale = items.filter((a) => a.status === "SUBMITTED" && now - new Date(a.createdAt).getTime() > 2 * DAY).length;
   const positions = useMemo(() => [...new Set(items.map((a) => a.position))].sort(), [items]);
   const communities = useMemo(() => [...new Set(items.map((a) => a.communityName))].sort(), [items]);
   const visible = items.filter((a) =>
@@ -91,6 +89,21 @@ export default function AuthorityPage() {
     await mutate();
   }
 
+  async function openPreview(file: { url: string; mime: string; name: string }) {
+    setPreviewFile({ ...file, error: "" });
+    try {
+      const res = await fetch(file.url);
+      if (!res.ok) {
+        setPreviewFile({ ...file, error: t("fileMissing") });
+        return;
+      }
+      const blob = await res.blob();
+      setPreviewFile({ ...file, url: URL.createObjectURL(blob), error: "" });
+    } catch {
+      setPreviewFile({ ...file, error: t("fileMissing") });
+    }
+  }
+
   if (isLoading && !data) {
     return <main className="authority-page"><p role="status" className="authority-empty">{t("loading")}</p></main>;
   }
@@ -99,7 +112,7 @@ export default function AuthorityPage() {
     return (
       <main className="authority-page">
         <div className="authority-login">
-          <FlowBack fallback="/" />
+
           <h1>{t("title")}</h1>
           <p>{t("loginHint")}</p>
           <form onSubmit={signInAuthority} className="auth-card">
@@ -118,7 +131,7 @@ export default function AuthorityPage() {
   return (
     <main className="authority-page">
       <header className="authority-header">
-        <FlowBack fallback="/" />
+
         <div>
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
@@ -135,12 +148,7 @@ export default function AuthorityPage() {
         ))}
       </div>
 
-      <div className="authority-summary" role="status">
-        <span><strong>{counts.menunggu}</strong> {t("pendingShort")}</span>
-        <span><strong>{counts.disetujui}</strong> {t("approvedShort")}</span>
-        <span><strong>{counts.ditolak}</strong> {t("rejectedShort")}</span>
-        {stale > 0 ? <span className="stale">{stale} {t("stale")}</span> : null}
-      </div>
+
 
       <div className="authority-filters">
         <label>
@@ -167,13 +175,21 @@ export default function AuthorityPage() {
       <ul className="authority-list">
         {visible.map((a) => (
           <li key={a.id} className="authority-card">
+            <div className="authority-card-body">
+              <div className="authority-card-head">
+                <strong>{a.fullName}</strong>
+                <span className="authority-date">{new Date(a.createdAt).toLocaleDateString()}</span>
+              </div>
+              <dl className="authority-facts">
+                <div><dt>{t("position")}</dt><dd>{POSITION_LABEL[a.position] ?? a.position}</dd></div>
+                <div><dt>{t("community")}</dt><dd>{a.communityName}</dd></div>
+                <div><dt>{t("phone")}</dt><dd>{a.phone}</dd></div>
+                <div><dt>{t("files")}</dt><dd>{a.files.length} {t("fileUnit")}</dd></div>
+              </dl>
+            </div>
             <button type="button" className="authority-row" aria-expanded={openId === a.id}
               onClick={() => setOpenId(openId === a.id ? null : a.id)}>
-              <span>
-                <strong>{a.fullName}</strong>
-                <span>{POSITION_LABEL[a.position] ?? a.position} · {a.communityName}</span>
-              </span>
-              <span className="authority-date">{new Date(a.createdAt).toLocaleDateString()}</span>
+              {openId === a.id ? t("hideDetails") : t("showDetails")}
             </button>
             {openId === a.id ? (
               <div className="authority-detail">
@@ -182,7 +198,7 @@ export default function AuthorityPage() {
                     const url = `/api/coordinator/applications/${a.id}/files/${f.id}`;
                     return (
                       <li key={f.id}>
-                        <button type="button" className="authority-file" onClick={() => setPreviewFile({ url, mime: f.mimeType, name: f.fileName })}>
+                        <button type="button" className="authority-file" onClick={() => void openPreview({ url, mime: f.mimeType, name: f.fileName })}>
                           {f.mimeType === "application/pdf" ? "PDF" : "JPG"} · {f.fileName} · {Math.round(f.byteSize / 1024)} KB
                         </button>
                       </li>
@@ -206,11 +222,13 @@ export default function AuthorityPage() {
           <div className="authority-preview-head">
             <strong>{previewFile.name}</strong>
             <div>
-              <a href={previewFile.url} target="_blank" rel="noreferrer">{t("openFile")}</a>
-              <button type="button" onClick={() => setPreviewFile(null)} aria-label={t("close")}>×</button>
+              {!previewFile.error ? <a href={previewFile.url} target="_blank" rel="noreferrer">{t("openFile")}</a> : null}
+              <button type="button" onClick={() => { if (!previewFile.error) URL.revokeObjectURL(previewFile.url); setPreviewFile(null); }} aria-label={t("close")}>×</button>
             </div>
           </div>
-          {previewFile.mime === "application/pdf" ? (
+          {previewFile.error ? (
+            <p className="authority-preview-error" role="alert">{previewFile.error}</p>
+          ) : previewFile.mime === "application/pdf" ? (
             <iframe src={previewFile.url} title={previewFile.name} />
           ) : (
             // Blob URL is local; a plain img is correct here.

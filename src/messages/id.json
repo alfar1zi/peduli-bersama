@@ -607,7 +607,13 @@
       "community": "Komunitas",
       "all": "Semua",
       "openFile": "Buka berkas",
-      "close": "Tutup"
+      "close": "Tutup",
+      "phone": "Nomor WhatsApp",
+      "files": "Berkas",
+      "fileUnit": "berkas",
+      "showDetails": "Lihat berkas & keputusan",
+      "hideDetails": "Sembunyikan detail",
+      "fileMissing": "Berkas tidak tersimpan. Berkas yang diunggah sebelum perbaikan tidak dapat ditampilkan. Silakan ajukan kembali dengan berkas baru."
     }
   },
   "age": {

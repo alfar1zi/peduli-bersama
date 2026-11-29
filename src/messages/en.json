@@ -607,7 +607,13 @@
       "community": "Community",
       "all": "All",
       "openFile": "Open file",
-      "close": "Close"
+      "close": "Close",
+      "phone": "WhatsApp number",
+      "files": "Documents",
+      "fileUnit": "files",
+      "showDetails": "View documents & decision",
+      "hideDetails": "Hide details",
+      "fileMissing": "Document not stored. Files uploaded before the fix cannot be shown. Please apply again with new files."
     }
   },
   "age": {

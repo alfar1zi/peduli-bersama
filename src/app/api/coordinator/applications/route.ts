@@ -5,7 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { encryptPhone, hashPhone, normalizePhone } from "@/lib/auth/crypto";
+import { decryptPhone, encryptPhone, hashPhone, normalizePhone } from "@/lib/auth/crypto";
 import { allow } from "@/lib/auth/rate-limit";
 import { getDb } from "@/lib/db";
 import { coordinatorApplicationFiles, coordinatorApplications } from "@/lib/db/schema";
@@ -162,6 +162,12 @@ export async function POST(request: Request) {
   return NextResponse.json({ status: "received", applicationId: application.id }, { status: 201 });
 }
 
+
+/** Show enough of the number to recognise it, without exposing the full phone. */
+function maskPhone(phone: string): string {
+  return phone.length > 4 ? `${"•".repeat(phone.length - 4)}${phone.slice(-4)}` : phone;
+}
+
 /**
  * Review list for an active coordinator.
  *
@@ -184,6 +190,7 @@ export async function GET() {
       .select({
         id: coordinatorApplications.id,
         fullName: coordinatorApplications.fullName,
+        phoneEnc: coordinatorApplications.phoneEnc,
         position: coordinatorApplications.position,
         communityName: coordinatorApplications.communityName,
         status: coordinatorApplications.status,
@@ -221,7 +228,12 @@ export async function GET() {
 
     return NextResponse.json({
       items: rows.map((item) => ({
-        ...item,
+        id: item.id,
+        fullName: item.fullName,
+        phone: maskPhone(decryptPhone(item.phoneEnc)),
+        position: item.position,
+        communityName: item.communityName,
+        status: item.status,
         createdAt: item.createdAt.toISOString(),
         files: (filesByApplication.get(item.id) ?? []).map((file) => ({
           id: file.id,
