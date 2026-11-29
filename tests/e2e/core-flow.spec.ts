@@ -117,12 +117,6 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
     .getByRole("listitem")
     .filter({ has: page.locator(`a[href="/permintaan/${created.id}"]`) });
   await expect(need).toBeVisible();
-  const claimed = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().endsWith("/claim") &&
-      response.ok(),
-  );
   // Claiming now happens from the detail decision screen, not the feed.
   await need.getByRole("link", { name: /Lihat detail/i }).click();
   await expect(page).toHaveURL(new RegExp(`/permintaan/${created.id}`));

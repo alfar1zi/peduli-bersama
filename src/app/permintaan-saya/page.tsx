@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { ActionLink } from "@/components/action";
 import { FlowBack } from "@/components/flow-back";
@@ -14,6 +14,8 @@ type State =
   | "SUBMITTED" | "NEEDS_INFO" | "VERIFIED" | "CLAIMED" | "HANDED_OVER"
   | "DELIVERED" | "CLOSED" | "DECLINED" | "CANCELLED" | "EXPIRED";
 type TabKey = "aktif" | "selesai" | "dibatalkan";
+
+const PAGE_SIZE = 12;
 
 interface MineItem {
   id: string;
@@ -46,6 +48,9 @@ export default function MyRequestsPage() {
   const c = useTranslations("common");
   const labels = useNeedCardLabels();
   const [tab, setTab] = useState<TabKey>("aktif");
+  const [page, setPage] = useState(1);
+  const listRef = useRef<HTMLUListElement>(null);
+  const nextFocusIndex = useRef<number | null>(null);
   const mine = useSWR<{ items: MineItem[] }>("/api/needs/mine", fetcher);
 
   const items = useMemo(() => mine.data?.items ?? [], [mine.data]);
@@ -58,6 +63,23 @@ export default function MyRequestsPage() {
     [items],
   );
   const visible = items.filter((item) => tabFor(item.state) === tab);
+
+  // The tabs still count every row; only the rendered list is capped.
+  const shown = visible.slice(0, page * PAGE_SIZE);
+  const hasMore = shown.length < visible.length;
+
+  function loadMore() {
+    if (!hasMore) return;
+    nextFocusIndex.current = shown.length;
+    setPage((current) => current + 1);
+  }
+
+  useEffect(() => {
+    if (nextFocusIndex.current === null) return;
+    const index = nextFocusIndex.current;
+    nextFocusIndex.current = null;
+    listRef.current?.children[index]?.querySelector<HTMLElement>("a")?.focus();
+  }, [page]);
 
   function badge(state: State) {
     if (state === "SUBMITTED" || state === "NEEDS_INFO") {
@@ -109,7 +131,7 @@ export default function MyRequestsPage() {
             role="tab"
             aria-selected={tab === key}
             className={`myreq-tab${tab === key ? " active" : ""}`}
-            onClick={() => setTab(key)}
+            onClick={() => { setTab(key); setPage(1); nextFocusIndex.current = null; }}
           >
             {label} ({count})
           </button>
@@ -130,8 +152,8 @@ export default function MyRequestsPage() {
           <div className="myreq-empty">{t("empty")}</div>
         ) : null}
 
-        <ul className="myreq-list">
-          {visible.map((item) => {
+        <ul className="myreq-list" ref={listRef}>
+          {shown.map((item) => {
             const status = badge(item.state);
             const thumb =
               item.category === "STAPLE_FOOD" ? "/brand/cat-sembako.png"
@@ -171,6 +193,15 @@ export default function MyRequestsPage() {
             );
           })}
         </ul>
+
+        <p className="load-more-status" role="status">
+          {t("showing", { shown: shown.length, total: visible.length })}
+        </p>
+        {hasMore ? (
+          <button type="button" className="load-more" onClick={loadMore}>
+            {t("loadMore")}
+          </button>
+        ) : null}
       </div>
     </main>
   );

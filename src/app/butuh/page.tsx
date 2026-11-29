@@ -14,6 +14,7 @@ type Category = "STAPLE_FOOD" | "COOKED_MEAL" | "BABY_OR_SPECIAL_FOOD";
 type Method = "PICKUP_POINT" | "DOOR_DELIVERY";
 type Urgency = "URGENT" | "IMPORTANT" | "NORMAL";
 type SortMode = "newest" | "urgency";
+const PAGE_SIZE = 12;
 
 const CATEGORY_ICONS: Record<Category, { src: string; alt: string }> = {
   STAPLE_FOOD: { src: "/brand/cat-sembako.png", alt: "" },
@@ -65,9 +66,12 @@ export default function NeedsPage() {
   const [method, setMethod] = useState<Method | "all">("all");
   const [urgency, setUrgency] = useState<Urgency | "all">("all");
   const [sort, setSort] = useState<SortMode>("newest");
+  const [page, setPage] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetCloseRef = useRef<HTMLButtonElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const nextFocusIndex = useRef<number | null>(null);
 
   const activeFilters = (method !== "all" ? 1 : 0) + (urgency !== "all" ? 1 : 0);
 
@@ -104,6 +108,29 @@ export default function NeedsPage() {
     }
     return cards;
   }, [feed.data, category, method, urgency, sort]);
+
+  // Filters and sort above still see every card; only the render is capped.
+  const shown = visible.slice(0, page * PAGE_SIZE);
+  const hasMore = shown.length < visible.length;
+
+  function resetPage() {
+    nextFocusIndex.current = null;
+    setPage(1);
+  }
+
+  function loadMore() {
+    if (!hasMore) return;
+    nextFocusIndex.current = shown.length;
+    setPage((current) => current + 1);
+  }
+
+  // Keep the keyboard and screen-reader user with the newly revealed cards.
+  useEffect(() => {
+    if (nextFocusIndex.current === null) return;
+    const index = nextFocusIndex.current;
+    nextFocusIndex.current = null;
+    listRef.current?.children[index]?.querySelector<HTMLElement>("a")?.focus();
+  }, [page]);
 
   function categoryLabel(value: string) {
     return value === "STAPLE_FOOD" || value === "COOKED_MEAL" || value === "BABY_OR_SPECIAL_FOOD"
@@ -143,7 +170,7 @@ export default function NeedsPage() {
               type="button"
               className={`category-chip${category === chip.value ? " active" : ""}`}
               aria-pressed={category === chip.value}
-              onClick={() => setCategory(chip.value)}
+              onClick={() => { setCategory(chip.value); resetPage(); }}
             >
               {chip.icon ? <span className="category-chip-icon" style={{ backgroundImage: `url(${chip.icon})` }} /> : null}
               {chip.value === "all" ? t("chipAll")
@@ -211,7 +238,7 @@ export default function NeedsPage() {
                   ["DOOR_DELIVERY", handoverT("DOOR_DELIVERY")],
                 ] as const).map(([value, label]) => (
                   <label key={value} className={`filter-option${method === value ? " active" : ""}`}>
-                    <input type="radio" name="filter-method" value={value} checked={method === value} onChange={() => setMethod(value as Method | "all")} />
+                    <input type="radio" name="filter-method" value={value} checked={method === value} onChange={() => { setMethod(value as Method | "all"); resetPage(); }} />
                     <span className="filter-option-dot" aria-hidden="true" />
                     {label}
                   </label>
@@ -227,7 +254,7 @@ export default function NeedsPage() {
                   ["NORMAL", urgencyT("NORMAL")],
                 ] as const).map(([value, label]) => (
                   <label key={value} className={`filter-option${urgency === value ? " active" : ""}`}>
-                    <input type="radio" name="filter-urgency" value={value} checked={urgency === value} onChange={() => setUrgency(value as Urgency | "all")} />
+                    <input type="radio" name="filter-urgency" value={value} checked={urgency === value} onChange={() => { setUrgency(value as Urgency | "all"); resetPage(); }} />
                     <span className="filter-option-dot" aria-hidden="true" />
                     {label}
                   </label>
@@ -241,7 +268,7 @@ export default function NeedsPage() {
                   ["urgency", t("sortUrgency")],
                 ] as const).map(([value, label]) => (
                   <label key={value} className={`filter-option${sort === value ? " active" : ""}`}>
-                    <input type="radio" name="filter-sort" value={value} checked={sort === value} onChange={() => setSort(value as SortMode)} />
+                    <input type="radio" name="filter-sort" value={value} checked={sort === value} onChange={() => { setSort(value as SortMode); resetPage(); }} />
                     <span className="filter-option-dot" aria-hidden="true" />
                     {label}
                   </label>
@@ -256,6 +283,7 @@ export default function NeedsPage() {
                     setMethod("all");
                     setUrgency("all");
                     setSort("newest");
+                    resetPage();
                   }}
                 >
                   {t("filterReset")}
@@ -298,8 +326,8 @@ export default function NeedsPage() {
           </div>
         ) : null}
 
-        <ul className="request-list">
-          {visible.map((card) => {
+        <ul className="request-list" ref={listRef}>
+          {shown.map((card) => {
             const icon = CATEGORY_ICONS[card.category as Category] ?? CATEGORY_ICONS.STAPLE_FOOD;
             return (
               <li key={card.id} className="request-card">
@@ -374,6 +402,15 @@ export default function NeedsPage() {
             );
           })}
         </ul>
+
+        <p className="load-more-status" role="status">
+          {t("showing", { shown: shown.length, total: visible.length })}
+        </p>
+        {hasMore ? (
+          <button type="button" className="load-more" onClick={loadMore}>
+            {t("loadMore")}
+          </button>
+        ) : null}
       </div>
     </main>
   );

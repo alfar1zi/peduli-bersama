@@ -180,7 +180,9 @@
       "filterSubtitle": "Choose handover, urgency, and order.",
       "filterClose": "Close filters",
       "filterReset": "Reset",
-      "filterApply": "Show {count} requests"
+      "filterApply": "Show {count} requests",
+      "loadMore": "Load more",
+      "showing": "Showing {shown} of {total} requests"
     },
     "queue": {
       "title": "Coordinator queue",
@@ -329,10 +331,15 @@
     },
     "notifications": {
       "title": "Notifications",
-      "unread": "{count} unread",
+      "unread": "{count} unread in total",
       "emptyHint": "Notifications appear when your request is reviewed or a neighbour helps.",
       "new": "New update",
-      "markAllRead": "Mark all read"
+      "markAllRead": "Mark all read",
+      "marking": "Marking...",
+      "failed": "Could not mark as read. Try again.",
+      "olderNote": "{count} older unread updates are not shown.",
+      "requestGroup": "{count} request updates",
+      "groupUnread": "{count} new"
     },
     "offers": {
       "title": "Help offers",
@@ -401,7 +408,9 @@
       "noteDECLINED": "The coordinator did not approve this request.",
       "noteCANCELLED": "You cancelled this request.",
       "noteEXPIRED": "This request has expired.",
-      "statusWaiting": "Awaiting review"
+      "statusWaiting": "Awaiting review",
+      "loadMore": "Load more",
+      "showing": "Showing {shown} of {total} requests"
     },
     "detail": {
       "title": "Request detail",
@@ -522,7 +531,20 @@
       "done": "Help matched successfully.",
       "failed": "Could not match. Try another pair.",
       "noOffers": "No active offers.",
-      "noNeeds": "No verified requests."
+      "noNeeds": "No verified requests.",
+      "until": " · until {date}",
+      "detectedCategory": "Detected category: {category}",
+      "noOfferSelected": "Select one offer to rank the needs.",
+      "categoryMatch": "Same category",
+      "fitMatch": "{count} needs fit",
+      "filter": "Filter category",
+      "all": "All",
+      "showing": "Showing {shown} of {count} needs",
+      "more": "Load more",
+      "noCategoryNeeds": "No needs in this category.",
+      "loading": "Loading data...",
+      "failedLoad": "Failed to load data.",
+      "retry": "Retry"
     }
   },
   "age": {

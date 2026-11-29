@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/guards";
 import { handleApiError } from "@/lib/api";
@@ -8,7 +8,15 @@ import { notifications } from "@/lib/db/schema";
 export async function GET() {
   try {
     const context = await requireUser();
-    const rows = await getDb()
+    const db = getDb();
+    // Count unread across the whole table, not just the 50 rows rendered.
+    // Without this the header silently under-reports once a user has more
+    // than one page of notifications.
+    const [totals] = await db
+      .select({ value: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, context.user.id), isNull(notifications.readAt)));
+    const rows = await db
       .select()
       .from(notifications)
       .where(eq(notifications.userId, context.user.id))
@@ -23,7 +31,8 @@ export async function GET() {
         readAt: item.readAt,
         createdAt: item.createdAt,
       })),
-      unreadCount: rows.filter((item) => !item.readAt).length,
+      unreadCount: totals?.value ?? 0,
+      truncated: (totals?.value ?? 0) > rows.filter((item) => !item.readAt).length,
     });
   } catch (error) {
     return handleApiError(error);

@@ -180,7 +180,9 @@
       "filterSubtitle": "Pilih cara serah, urgensi, dan urutan.",
       "filterClose": "Tutup saringan",
       "filterReset": "Atur ulang",
-      "filterApply": "Tampilkan {count} permintaan"
+      "filterApply": "Tampilkan {count} permintaan",
+      "loadMore": "Muat lebih banyak",
+      "showing": "Menampilkan {shown} dari {total} permintaan"
     },
     "queue": {
       "title": "Antrean koordinator",
@@ -329,10 +331,15 @@
     },
     "notifications": {
       "title": "Notifikasi",
-      "unread": "{count} belum dibaca",
+      "unread": "{count} belum dibaca total",
       "emptyHint": "Pemberitahuan muncul saat permintaan anda diperiksa atau diklaim tetangga.",
       "new": "Kabar baru",
-      "markAllRead": "Tandai semua dibaca"
+      "markAllRead": "Tandai semua dibaca",
+      "marking": "Menandai...",
+      "failed": "Gagal menandai. Coba lagi.",
+      "olderNote": "{count} belum dibaca lebih lama tidak ditampilkan.",
+      "requestGroup": "{count} pembaruan permintaan",
+      "groupUnread": "{count} baru"
     },
     "offers": {
       "title": "Penawaran bantuan",
@@ -401,7 +408,9 @@
       "noteDECLINED": "Pengajuan tidak disetujui Coordinator.",
       "noteCANCELLED": "Pengajuan dibatalkan.",
       "noteEXPIRED": "Permintaan kedaluwarsa.",
-      "statusWaiting": "Menunggu Verifikasi"
+      "statusWaiting": "Menunggu Verifikasi",
+      "loadMore": "Muat lebih banyak",
+      "showing": "Menampilkan {shown} dari {total} permintaan"
     },
     "detail": {
       "title": "Detail permintaan",
@@ -522,7 +531,20 @@
       "done": "Bantuan berhasil dicocokkan.",
       "failed": "Gagal mencocokkan. Coba pasangan lain.",
       "noOffers": "Belum ada penawaran aktif.",
-      "noNeeds": "Belum ada permintaan terverifikasi."
+      "noNeeds": "Belum ada permintaan terverifikasi.",
+      "until": " · s.d. {date}",
+      "detectedCategory": "Kategori terdeteksi: {category}",
+      "noOfferSelected": "Pilih satu penawaran untuk mengurutkan kebutuhan.",
+      "categoryMatch": "Kategori sama",
+      "fitMatch": "{count} kebutuhan cocok",
+      "filter": "Saring kategori",
+      "all": "Semua",
+      "showing": "Menampilkan {shown} dari {count} kebutuhan",
+      "more": "Muat lebih banyak",
+      "noCategoryNeeds": "Tidak ada kebutuhan pada kategori ini.",
+      "loading": "Memuat data...",
+      "failedLoad": "Gagal memuat data.",
+      "retry": "Coba lagi"
     }
   },
   "age": {
