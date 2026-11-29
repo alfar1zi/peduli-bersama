@@ -141,14 +141,16 @@ export default function QueuePage() {
                       </span>
                     </span>
                   </span>
-                  <span className="queue-chevron" aria-hidden="true" />
-                  <span className="queue-review">{common("detail")}</span>
                 </Link>
 
                 {item.privateNote ? <p className="queue-note">{t("note", { note: item.privateNote })}</p> : null}
                 {item.question ? (
                   <p className="queue-question">{t("question", { question: item.question })}</p>
                 ) : null}
+                <Link href={`/permintaan/${item.id}`} className="request-detail-cta">
+                  <span className="request-detail-cta-icon" aria-hidden="true" />
+                  {common("detail")}
+                </Link>
               </li>
             );
           })}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import useSWR from "swr";
+import { Action } from "@/components/action";
 import { Notice } from "@/components/ui";
 import { FlowBack } from "@/components/flow-back";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
@@ -247,9 +248,9 @@ export default function MatchPage() {
         </section>
         {error ? <Notice>{error}</Notice> : null}
         {loadFailed ? <Notice>{t("failedLoad")}</Notice> : null}
-        <button type="button" className="flow-action primary match-submit" disabled={!selectedOffer || !selectedNeed || loading || loadFailed} onClick={() => void match()}>
+        <Action tone="primary" size="lg" className="match-submit" disabled={!selectedOffer || !selectedNeed || loading || loadFailed} onClick={() => void match()}>
           {t("match")}
-        </button>
+        </Action>
       </div>
     </main>
   );

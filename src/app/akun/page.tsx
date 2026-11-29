@@ -13,7 +13,6 @@ const MEMBER_LINKS = [
 ] as const;
 
 const COORDINATOR_LINKS = [
-  { href: "/koordinator/akun", key: "coordinatorAccount" },
   { href: "/koordinator/antrian", key: "queue" },
   { href: "/koordinator/metrik", key: "metrics" },
   { href: "/koordinator/undangan", key: "invites" },
