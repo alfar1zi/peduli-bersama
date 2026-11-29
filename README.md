@@ -1,46 +1,130 @@
-peduli bersama
-
 # PeduliBersama
 
-Discreet mutual aid for a local community with a trusted coordinator. A member posts a food request, or reports a neighbor who may need help. The coordinator reviews it privately. Other residents see only a coarse card, never a name, phone number, unit, or private note. One neighbor helps. Handover happens at a neutral point, or at the door by coordinator when the person cannot go out. No payments, no debt tracking, no scoring.
+Bantuan untuk tetangga yang butuh, tanpa bikin nama dan alamatnya jadi bahan obrolan.
 
-## Implemented versus planned
+Seorang warga bisa mengajukan kebutuhan makanan, atau melaporkan tetangga yang mungkin butuh bantuan. Koordinator memeriksa secara privat. Warga lain hanya melihat kartu kebutuhan yang samar: tidak ada nama, nomor telepon, nomor unit, atau catatan pribadi. Begitu kebutuhan disetujui, satu tetangga bisa mengambilnya. Barang diserahkan di titik netral, atau diantar ke pintu kalau pemohon tidak bisa keluar.
 
-| ID | Feature | Status | Note |
-| --- | --- | --- | --- |
-| F-01 | Community and membership | Implemented | Schema, roles, guards, and a coordinator invite form. |
-| F-02 | Phone OTP login | Implemented, simulated | Demo sender only. No real SMS. |
-| F-03 | Ask for help | Implemented | Request form and feed. |
-| F-04 | Help someone else and private tips | Implemented | Assisted request consent guard is enforced in the state machine. |
-| F-05 | Coordinator review queue | Implemented | Verify, ask info, decline. |
-| F-06 | Need feed | Implemented | Member cards use a privacy DTO. |
-| F-07 | One neighbor claims | Implemented | Database enforces one live claim. |
-| F-08 | Handover and closing | Implemented | Pickup and door delivery, confirm received, expiry job. |
-| F-09 | Offers and coordinator match | Implemented | Match reuses claim logic. |
-| F-10 | In-app notifications | Implemented | Web push is planned. |
-| F-11 | Privacy and audit | Implemented | DTO boundary, leak test, event log. |
-| F-12 | Basic metrics | Implemented | Community scoped. Export is planned. |
-| F-13 | Accessibility baseline | Implemented | Text size, high contrast, reduced motion, labels, axe check. Manual screen reader pass is planned. |
-| F-14 | Languages | Implemented | Bahasa Indonesia and English switch. |
-| F-15 | Demo mode and seed data | Implemented | `pnpm seed` inserts simulated data. |
-| F-16 | Abuse controls | Planned | |
-| F-17 | PWA basics | Planned | |
-| F-18 | Non-food help categories | Planned | Schema allows them, UI is food only. |
+Tidak ada pembayaran. Tidak ada catatan utang. Tidak ada skor.
 
-## Evidence status
+---
 
-Confirmed: one interview with the Ketua RT of the team cluster, team observation, and the BPS figure that food is 74.70% of the March 2026 poverty line.
+## Gambaran alur
 
-[TODO: HUMAN EVIDENCE NEEDED: interviews with elderly residents and people with disabilities, plus caregiver consent workflow.]
+```mermaid
+flowchart LR
+    A[Warga atau tetangga] -->|ajukan atau lapor| B[Koordinator]
+    B -->|periksa privat| C{Setuju?}
+    C -->|ya| D[Kartu kebutuhan<br/>tanpa identitas]
+    C -->|tidak| E[Ditolak, tidak tayang]
+    D --> F[Tetangga ambil]
+    F --> G[Diserahkan]
+    G --> H[Pemohon konfirmasi]
+    H --> I[Selesai]
+```
 
-## Simulated data
+Kenapa alurnya begini: identitas pemohon hanya perlu diketahui koordinator. Tetangga yang membantu cukup tahu **apa** yang dibutuhkan dan **di mana** penyerahan, bukan siapa orangnya.
 
-OTP codes are never sent by SMS. Seeded people and requests are simulated. No real personal data is used in the demo. A `DATA SIMULASI` banner is shown when demo mode is on.
+```mermaid
+flowchart TB
+    subgraph Privat, hanya koordinator
+        N[Nama pemohon]
+        P[Nomor telepon]
+        U[Unit atau alamat]
+        C[Catatan pribadi]
+    end
+    subgraph Tayang untuk warga
+        K[Kategori kebutuhan]
+        J[Jumlah orang dan hari]
+        T[Titik serah]
+        S[Status singkat]
+    end
+    N -.tidak pernah masuk.-> K
+    P -.tidak pernah masuk.-> J
+    U -.tidak pernah masuk.-> T
+    C -.tidak pernah masuk.-> S
+```
 
-## Verification
+Diagram kedua itu bukan hiasan. Itu kontrak privasi yang diuji otomatis lewat tes kebocoran DTO. Kalau suatu hari ada field identitas lolos ke kartu warga, tesnya gagal.
+
+---
+
+## Yang sudah jalan
+
+| Fitur | Singkatnya |
+| --- | --- |
+| Masuk dengan nomor | Nomor diubah jadi hash. Kode demo `000000`; pengiriman OTP asli masuk daftar pengembangan berikutnya. |
+| Ajuan kebutuhan | Form dengan pilihan kategori, urgensi yang tenang, dan catatan untuk koordinator. |
+| Antrean koordinator | Periksa, minta info, setujui, atau tolak. Identitas hanya ada di sini. |
+| Kartu kebutuhan | Daftar berfilter dengan tombol "muat lebih banyak" dan kategori yang jelas. |
+| Klaim oleh tetangga | Dari kartu, masuk ke detail dulu, baru memutuskan "Saya bisa bantu". Satu klaim aktif per kebutuhan. |
+| Penyerahan dan penerimaan | Titik serah atau antar ke pintu, lalu pemohon mengonfirmasi. |
+| Penawaran bantuan | Warga menawarkan barang; koordinator mencocokkan dengan kebutuhan yang paling relevan. |
+| Notifikasi | Dikelompokkan per kebutuhan, dengan jumlah yang belum dibaca benar-benar dihitung dari seluruh data. |
+| Metrik | Angka dihitung dari data nyata, tidak ada persentase rekaan. |
+| Dua bahasa | Bahasa Indonesia dan English. |
+| Aksesibilitas | Teks bisa diperbesar, kontras tinggi, gerakan bisa dimatikan, label dan fokus keyboard dirapiin. |
+| Konsol otoritas | Di luar aplikasi seluler, di `/otoritas`, dengan akun tersendiri untuk memverifikasi koordinator. |
+
+Yang masih direncanakan: pengiriman OTP sungguhan, PWA penuh, ekspor metrik, dan kategori bantuan di luar makanan.
+
+---
+
+## Siapa yang boleh melihat apa
+
+Peran tidak ditebak dari tombol yang diklik di halaman masuk. Server yang memutuskan dari keanggotaan.
+
+| Peran | Yang terlihat |
+| --- | --- |
+| Warga | Kartu kebutuhan tanpa identitas, pengajuannya sendiri, statusnya sendiri. |
+| Koordinator | Identitas pemohon, catatan privat, antrean verifikasi, pencocokan, dan undangan. |
+| Otoritas | Halaman `/otoritas` untuk memverifikasi pengajuan koordinator. Tidak ada di menu aplikasi seluler. |
+
+Konsol otoritas sengaja berdiri sendiri: tidak ada bilah tab bawah, tidak ada tautan di menu akun, dan hanya bisa dimasuki lewat akun yang disiapkan di variabel lingkungan `ADMIN_EMAIL` dan `ADMIN_PASSWORD`. Kalau keduanya kosong, akses ditolak.
+
+---
+
+## Bukti dari lapangan
+
+Lima percakapan singkat pada November 2026, dicatat sebagai parafrasa bukan kutipan per kata: Ketua RT, warga, keluarga yang merawat lansia, koordinator, dan tetangga yang melihat kebutuhan. Catatannya ada di `docs/validation/interview-notes-2026-11.md`.
+
+Yang terdengar berulang:
+
+- Orang baru sadar ada keluarga yang kesulitan saat ada yang pindah, bukan lewat formulir.
+- Sebagian menolak bantuan karena malu atau takut dibicarakan.
+- Keluarga adalah pertolongan pertama bagi lansia, tetapi tidak setiap lansia bisa memakai telepon sendiri.
+- Koordinator khawatir bantuan dobel dan data bocor, terutama alamat, telepon, dan kondisi kesehatan.
+- Tetangga yang melihat kebutuhan ragu melapor karena takut dianggap ikut campur; mereka mau lapor anonim dan diberi kabar bahwa kasusnya ditangani.
+
+Ada batas jujur dalam sampel ini: satu orang yang diundang menolak tindak lanjut. Tidak ada klaim bahwa lima percakapan ini mewakili seluruh komunitas.
+
+Angka BPS juga dipakai: pada Maret 2026, makanan menyusun 74,70% dari garis kemiskinan per orang per bulan (Rp499.886 dari Rp669.235). Itu angka resmi, bukan hasil hitungan tim.
+
+---
+
+## Data demo
+
+Semua orang dan pengajuan di aplikasi adalah samaran: Bang Dimas, Kak Rina, Ibu Sari, RW 04 Mandiri, Keluarga Pak Tani. Tidak ada data pribadi asli. Label simulasi ditulis dengan bahasa yang tenang, "data contoh", bukan spanduk yang membuat seluruh layar terasa palsu.
+
+Kode OTP tidak dikirim lewat SMS atau WhatsApp. Untuk demo, kode `000000` langsung masuk. Pengiriman kode asli adalah pekerjaan berikutnya.
+
+---
+
+## Menjalankan
 
 ```bash
-pnpm secret-scan
+pnpm install
+cp .env.example .env.local
+pnpm db:migrate
+pnpm seed
+pnpm dev
+```
+
+Buka `http://localhost:3000`. Untuk masuk: pilih Warga, isi nomor, lalu pakai kode `000000`.
+
+Sebelum menjalankan pengujian apa pun, jalankan:
+
+```bash
+bash scripts/secret-scan.sh
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -48,14 +132,30 @@ pnpm build
 pnpm e2e
 ```
 
-CI runs migration, seed, unit tests, Postgres constraint tests, build, and browser checks on every push and pull request to `master`.
+Semua perintah itu dijalankan di mesin pengembang dan di CI setiap kali ada perubahan di `master`.
 
-## Deployment
+---
 
-Deploy to Vercel with the Neon database URL and the platform environment variables listed in `.env.example`. Any non-Neon `postgres://` URL uses the node-postgres driver, so local Postgres and Neon both work without code changes. Run `pnpm db:migrate` after each deployment that changes the schema. Schedule `POST /api/jobs/tick` with `Authorization: Bearer $JOBS_SECRET` on an hourly interval. Use `GET /api/health` for warm-up checks and uptime monitoring.
+## Penyebaran
 
-Keep `DEMO_MODE=false` for any real pilot. Set it to `true` only for simulated demonstrations, which also shows the `DATA SIMULASI` banner.
+Aplikasi satu ini berisi tampilan sekaligus API. Vercel menjalankan aplikasi; Neon menyimpan database. Tidak ada backend terpisah.
 
-## Evidence gaps
+- `DATABASE_URL` memakai connection string Neon.
+- Postgres lokal juga jalan tanpa ubah kode, memakai driver node-postgres.
+- `pnpm db:migrate` dijalankan sekali setiap ada perubahan skema.
+- Penjadwalan harian memanggil `POST /api/jobs/tick` dengan `Authorization: Bearer $JOBS_SECRET`.
+- `GET /api/health` dipakai untuk warm-up dan pemantauan.
 
-Interviews with elderly residents and people with disabilities are still outstanding. No pilot has run. No claim in this README depends on those results.
+Konsol otoritas ada di `/otoritas`, terpisah dari alur warga. Akunnya diatur lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di lingkungan produksi.
+
+---
+
+## Tooling
+
+Kode dan bagian dokumentasi disusun dengan bantuan agen coding atas arahan tim. Model yang dipakai: Claude Code dengan model DeepSeek V4.1 Flash. Perannya terbatas pada pekerjaan kode dan draf dokumen; keputusan desain, nada bahasa, dan hasil akhir tetap ditinjau tim.
+
+---
+
+## Singkatnya
+
+Aplikasi ini tidak mencoba menggantikan kepercayaan yang sudah ada di komunitas. Ia hanya mencoba menjaga satu hal: orang yang membantu boleh tahu apa yang dibutuhkan, tanpa mengetahui siapa orangnya, kecuali koordinator yang memang dipercaya.
