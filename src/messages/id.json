@@ -41,7 +41,9 @@
     "coordinatorAccount": "Akun Koordinator",
     "logoutConfirmTitle": "Keluar dari akun ini?",
     "logoutYes": "Ya, keluar",
-    "logoutNo": "Batal"
+    "logoutNo": "Batal",
+    "activity": "Aktivitas saya",
+    "activityHint": "Lihat permintaan dan bantuan anda."
   },
   "labels": {
     "phone": "Nomor telepon",
@@ -519,7 +521,8 @@
       "errRate": "Terlalu banyak percobaan. Tunggu sebentar lagi.",
       "errStorage": "Berkas gagal disimpan. Coba lagi.",
       "errOrigin": "Pengajuan ditolak. Buka halaman ini dari situs PeduliBersama.",
-      "errInput": "Periksa kembali data yang diisi."
+      "errInput": "Periksa kembali data yang diisi.",
+      "alreadyRegistered": "Sudah terdaftar? Masuk dengan nomor Anda"
     },
     "coordinatorApplications": {
       "title": "Pendaftaran Koordinator",
@@ -614,6 +617,16 @@
       "showDetails": "Lihat berkas & keputusan",
       "hideDetails": "Sembunyikan detail",
       "fileMissing": "Berkas tidak tersimpan. Berkas yang diunggah sebelum perbaikan tidak dapat ditampilkan. Silakan ajukan kembali dengan berkas baru."
+    },
+    "activity": {
+      "filterLabel": "Jenis aktivitas",
+      "all": "Semua",
+      "request": "Permintaan",
+      "help": "Bantuan",
+      "loading": "Memuat aktivitas...",
+      "empty": "Belum ada aktivitas.",
+      "requestLabel": "Permintaan",
+      "helpLabel": "Bantuan"
     }
   },
   "age": {

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
+import { FlowBack } from "@/components/flow-back";
 import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher } from "@/lib/client/fetcher";
 
@@ -91,13 +92,18 @@ export default function NotificationsPage() {
   return (
     <main className="notifications-page">
       <header className="flow-header">
-        <h1>{t("title")}</h1>
-        <p>{t("unread", { count: totalUnread })}</p>
-        {totalUnread > 0 ? (
-          <button type="button" className="flow-action ghost notif-mark-all" onClick={() => void markAllRead()} disabled={busy}>
-            {busy ? t("marking") : t("markAllRead")}
-          </button>
-        ) : null}
+        <div className="flow-header-row">
+          <FlowBack fallback="/dashboard" />
+          <div>
+            <h1>{t("title")}</h1>
+            <p>{t("unread", { count: totalUnread })}</p>
+            {totalUnread > 0 ? (
+              <button type="button" className="flow-action ghost notif-mark-all" onClick={() => void markAllRead()} disabled={busy}>
+                {busy ? t("marking") : t("markAllRead")}
+              </button>
+            ) : null}
+          </div>
+        </div>
       </header>
       <div className="flow-body">
         {error ? <p className="flow-error" role="alert">{t("failed")}</p> : null}

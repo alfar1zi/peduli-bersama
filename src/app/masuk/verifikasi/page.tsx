@@ -8,6 +8,7 @@ import { FlowBack } from "@/components/flow-back";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
+import { useSWRConfig } from "swr";
 import { z } from "zod";
 
 const schema = z.object({ code: z.string().regex(/^\d{6}$/, "codeRequired") });
@@ -25,6 +26,7 @@ export default function VerifyPage() {
   const l = useTranslations("labels");
   const a = useTranslations("actions");
   const router = useRouter();
+  const { mutate } = useSWRConfig();
   const [serverError, setServerError] = useState("");
   const {
     register,
@@ -63,6 +65,9 @@ export default function VerifyPage() {
         | { communities?: { status?: string }[] }
         | null;
       const active = me?.communities?.some((item) => item.status === "ACTIVE") ?? false;
+      // Seed the shared cache so the dashboard renders the right surface on
+      // its first paint instead of flashing the resident view after a 401.
+      if (me) mutate("/api/me", me, false);
       // A consumed code must not survive a Back press into this screen.
       sessionStorage.removeItem("pb_phone");
       sessionStorage.removeItem("pb_role");

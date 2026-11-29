@@ -160,7 +160,11 @@ export default function MasukPage() {
               transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
               className="w-full"
             >
-              <CoordinatorApply onBack={back} onSubmitted={() => setStep("pending")} />
+              <CoordinatorApply
+                onBack={back}
+                onSubmitted={() => setStep("pending")}
+                onSignIn={() => { setRole("KOORDINATOR"); setStep("phone"); }}
+              />
             </motion.div>
           ) : step === "pending" ? (
             <motion.div

@@ -53,10 +53,23 @@ export async function decideApplication(id: string, decision: Decision): Promise
 
     if (!phone || !phoneHash) return { status: "REJECTED" as const };
 
-    const [community] = await tx
-      .insert(communities)
-      .values({ name: row.communityName, type: "RT_RW", settings: {} })
-      .returning({ id: communities.id });
+    // Reuse a community that already carries this name. Applicants name the
+    // community before one exists, but an RT can already be in the system from
+    // earlier residents. A fresh insert here would split one RT into two
+    // communities and hide their requests from the new coordinator.
+    let community = (
+      await tx.select({ id: communities.id })
+        .from(communities)
+        .where(eq(communities.name, row.communityName))
+        .limit(1)
+    )[0];
+    if (!community) {
+      community = (
+        await tx.insert(communities)
+          .values({ name: row.communityName, type: "RT_RW", settings: {} })
+          .returning({ id: communities.id })
+      )[0];
+    }
 
     // The applicant may already exist: they could have signed in as a resident
     // first. Reuse the row rather than violating the unique phone index.
@@ -74,18 +87,30 @@ export async function decideApplication(id: string, decision: Decision): Promise
       await tx.update(users).set({ position: row.position }).where(eq(users.id, existing[0].id));
     }
 
-    // A community created a moment ago cannot have members, so this is a plain
-    // insert. The applicant's user row may be reused, the membership cannot be.
     const user = (
       await tx.select({ id: users.id }).from(users).where(eq(users.phoneHash, phoneHash)).limit(1)
     )[0];
 
-    await tx.insert(memberships).values({
-      communityId: community.id,
-      userId: user.id,
-      role: "COORDINATOR",
-      status: "ACTIVE",
-    });
+    // The (community, user) pair is unique. A resident promoted to coordinator
+    // already has a row here, so update it instead of inserting a second one.
+    const membership = (
+      await tx.select({ id: memberships.id })
+        .from(memberships)
+        .where(and(eq(memberships.communityId, community.id), eq(memberships.userId, user.id)))
+        .limit(1)
+    )[0];
+    if (membership) {
+      await tx.update(memberships)
+        .set({ role: "COORDINATOR", status: "ACTIVE" })
+        .where(eq(memberships.id, membership.id));
+    } else {
+      await tx.insert(memberships).values({
+        communityId: community.id,
+        userId: user.id,
+        role: "COORDINATOR",
+        status: "ACTIVE",
+      });
+    }
 
     return { status: "APPROVED" as const, communityId: community.id, userId: user.id };
   });

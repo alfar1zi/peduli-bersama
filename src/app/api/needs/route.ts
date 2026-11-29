@@ -10,8 +10,8 @@ import { toMemberNeedCard } from "@/lib/dto/request";
 const createSchema = z.object({
   communityId: z.uuid(),
   category: z.enum(["STAPLE_FOOD", "COOKED_MEAL", "BABY_OR_SPECIAL_FOOD"]),
-  householdSize: z.number().int().min(1).max(20),
-  days: z.number().int().min(1).max(30),
+  householdSize: z.number().int().min(1).max(5),
+  days: z.number().int().min(1).max(7),
   fitTags: z.array(z.enum(["SOFT_FOOD", "NO_SPICY", "EASY_TO_OPEN", "BABY_FORMULA", "LACTOSE_FREE", "OTHER"])).max(6),
   urgency: z.enum(["NORMAL", "IMPORTANT", "URGENT"]),
   handoverMode: z.enum(["PICKUP_POINT", "DOOR_DELIVERY"]),

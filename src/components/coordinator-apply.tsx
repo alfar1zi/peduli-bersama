@@ -47,9 +47,11 @@ function formatSize(bytes: number): string {
 export function CoordinatorApply({
   onBack,
   onSubmitted,
+  onSignIn,
 }: {
   onBack: () => void;
   onSubmitted: () => void;
+  onSignIn: () => void;
 }) {
   const t = useTranslations("pages.coordinatorApply");
   const [files, setFiles] = useState<PickedFile[]>([]);
@@ -290,6 +292,9 @@ export function CoordinatorApply({
         </button>
       </form>
 
+      <button type="button" onClick={onSignIn} className="auth-change">
+        {t("alreadyRegistered")}
+      </button>
       <button type="button" onClick={onBack} className="auth-change">
         {t("changeRole")}
       </button>

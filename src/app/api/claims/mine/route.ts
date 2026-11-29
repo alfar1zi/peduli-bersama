@@ -27,6 +27,7 @@ export async function GET() {
         requestId: request.id,
         category: request.category,
         expiresAt: claim.expiresAt,
+        createdAt: claim.createdAt,
         claimStatus: claim.status,
         state: request.state,
         householdSize: request.householdSize,

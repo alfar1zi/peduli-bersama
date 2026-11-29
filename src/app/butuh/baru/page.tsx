@@ -27,8 +27,8 @@ const CATEGORY_OPTIONS = [
   { value: "BABY_OR_SPECIAL_FOOD", icon: "/brand/cat-bayi.png" },
 ] as const;
 
-const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
-const DAY_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 30] as const;
+const PEOPLE_OPTIONS = [1, 2, 3, 4, 5] as const;
+const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 // Urgency is a level, not an alarm. Every option uses the same neutral dot
 // and is distinguished by its label, as DESIGN.md requires for a person's need.
@@ -46,8 +46,8 @@ const SECTIONS = [
 
 const schema = z.object({
   category: z.enum(["STAPLE_FOOD", "COOKED_MEAL", "BABY_OR_SPECIAL_FOOD"]),
-  householdSize: z.number().int().min(1).max(20),
-  days: z.number().int().min(1).max(30),
+  householdSize: z.number().int().min(1).max(5),
+  days: z.number().int().min(1).max(7),
   fitTags: z.array(z.string()).max(6),
   urgency: z.enum(["NORMAL", "URGENT", "IMPORTANT"]),
   handoverMode: z.enum(["PICKUP_POINT", "DOOR_DELIVERY"]),
@@ -136,17 +136,16 @@ export default function NewRequestPage() {
   return (
     <main className="request-form-page">
       <div className="request-form-inner">
-        <div className="request-form-top">
-          <Link href="/butuh" className="form-back" aria-label={c("back")}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-          </Link>
-        </div>
-
         <header className="request-form-header">
-          <h1>{t("pageTitle")}</h1>
+          <div className="request-form-title-row">
+            <Link href="/butuh" className="form-back" aria-label={c("back")}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </Link>
+            <h1>{t("pageTitle")}</h1>
+          </div>
           <p>{t("pageSubtitle")}</p>
           <p className="form-privacy-note">
             <span className="form-privacy-icon" aria-hidden="true" />

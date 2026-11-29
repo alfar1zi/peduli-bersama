@@ -9,18 +9,13 @@ import { useEffect, useState } from "react";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 
 const MEMBER_LINKS = [
-  { href: "/permintaan-saya", key: "myRequests" },
-  { href: "/butuh", key: "needs" },
-  { href: "/bantuan-saya", key: "myHelp" },
-  { href: "/tips", key: "tips" },
-  { href: "/notifikasi", key: "notifications" },
+  { href: "/aktivitas", key: "activity" },
 ] as const;
 
 const COORDINATOR_LINKS = [
   { href: "/koordinator/akun", key: "coordinatorAccount" },
   { href: "/koordinator/antrian", key: "queue" },
   { href: "/koordinator/metrik", key: "metrics" },
-  { href: "/koordinator/tips", key: "residentTips" },
   { href: "/koordinator/undangan", key: "invites" },
 ] as const;
 
