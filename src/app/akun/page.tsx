@@ -2,6 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import Link from "next/link";
+import { Action } from "@/components/action";
 import { FlowBack } from "@/components/flow-back";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
@@ -20,12 +21,6 @@ const COORDINATOR_LINKS = [
 
 export default function AccountPage() {
   const t = useTranslations("nav");
-  const pos = useTranslations("pages.coordinatorApply.positions");
-  const positionLabel = (value?: string | null): string => {
-    if (!value) return t("coordinator");
-    const known = ["KETUA_RT", "KETUA_RW", "SATPAM", "PENGURUS", "LAINNYA"];
-    return known.includes(value) ? pos(value as "KETUA_RT") : t("coordinator");
-  };
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const [confirmLogout, setConfirmLogout] = useState(false);
   // Arriving from a long detail page can preserve its scroll position, which
@@ -42,10 +37,12 @@ export default function AccountPage() {
         {me.data ? (
           <>
             <section className="flow-card account-profile">
-              <span className="account-avatar" aria-hidden="true" />
+              <span className={`account-avatar${isCoordinator ? " coordinator" : ""}`} aria-hidden="true" />
               <div>
                 <strong>{me.data.user.displayName}</strong>
-                <p>{isCoordinator ? positionLabel(me.data.user.position) : t("member")}</p>
+                <p className={`account-role-badge${isCoordinator ? " coordinator" : ""}`}>
+                  {isCoordinator ? t("coordinator") : t("resident")}
+                </p>
                 <p className="account-community">{community?.name}</p>
               </div>
             </section>
@@ -62,22 +59,18 @@ export default function AccountPage() {
               <div className="account-logout-confirm" role="alertdialog" aria-label={t("logoutConfirmTitle")}>
                 <strong>{t("logoutConfirmTitle")}</strong>
                 <div className="account-logout-actions">
-                  <button type="button" className="flow-action destructive" onClick={() => void signOut({ callbackUrl: "/" })}>
+                  <Action tone="destructive" onClick={() => void signOut({ callbackUrl: "/" })}>
                     {t("logoutYes")}
-                  </button>
-                  <button type="button" className="flow-action ghost" onClick={() => setConfirmLogout(false)}>
+                  </Action>
+                  <Action tone="quiet" onClick={() => setConfirmLogout(false)}>
                     {t("logoutNo")}
-                  </button>
+                  </Action>
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                className="flow-action destructive account-logout"
-                onClick={() => setConfirmLogout(true)}
-              >
+              <Action tone="destructive" className="account-logout" onClick={() => setConfirmLogout(true)}>
                 {t("logout")}
-              </button>
+              </Action>
             )}
           </>
         ) : null}

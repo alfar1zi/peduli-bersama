@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import useSWR from "swr";
 import { z } from "zod";
+import { Action } from "@/components/action";
 import { Notice, TextField } from "@/components/ui";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 import { useNeedCardLabels } from "@/lib/client/labels";
@@ -329,10 +330,10 @@ export default function OffersPage() {
               </section>
 
               {error ? <Notice>{error}</Notice> : null}
-              <button type="submit" className="offer-modal-submit" disabled={isSubmitting}>
+              <Action type="submit" tone="primary" size="lg" disabled={isSubmitting}>
                 <span className="form-submit-icon" aria-hidden="true" />
                 {isSubmitting ? t("saving") : t("save")}
-              </button>
+              </Action>
             </form>
           </div>
         </div>

@@ -43,7 +43,8 @@
     "logoutYes": "Ya, keluar",
     "logoutNo": "Batal",
     "activity": "Aktivitas saya",
-    "activityHint": "Lihat permintaan dan bantuan anda."
+    "activityHint": "Lihat permintaan dan bantuan anda.",
+    "resident": "Warga"
   },
   "labels": {
     "phone": "Nomor telepon",

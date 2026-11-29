@@ -23,6 +23,8 @@ const action = cva(
       tone: {
         primary: "w-full bg-[#146c34] text-white active:bg-[#0e702e] disabled:bg-rule-strong",
         quiet: "w-full border border-rule bg-sheet text-ink-900 active:bg-wash",
+        ghost: "w-full text-ink-900 active:bg-wash",
+        destructive: "w-full border-[1.5px] border-[#c62828] bg-sheet text-[#c62828] active:bg-[#a51f1f] active:text-white",
         bare: "text-[#146c34] underline decoration-1 underline-offset-4 active:text-[#0e702e]",
       },
       size: {

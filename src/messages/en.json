@@ -43,7 +43,8 @@
     "logoutYes": "Yes, sign out",
     "logoutNo": "Cancel",
     "activity": "My activity",
-    "activityHint": "See your requests and help."
+    "activityHint": "See your requests and help.",
+    "resident": "Resident"
   },
   "labels": {
     "phone": "Phone number",

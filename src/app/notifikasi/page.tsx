@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
+import { Action, ActionLink } from "@/components/action";
 import { FlowBack } from "@/components/flow-back";
 import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher } from "@/lib/client/fetcher";
@@ -98,9 +99,9 @@ export default function NotificationsPage() {
             <h1>{t("title")}</h1>
             <p>{t("unread", { count: totalUnread })}</p>
             {totalUnread > 0 ? (
-              <button type="button" className="flow-action ghost notif-mark-all" onClick={() => void markAllRead()} disabled={busy}>
+              <Action tone="quiet" size="md" className="notif-mark-all" onClick={() => void markAllRead()} disabled={busy}>
                 {busy ? t("marking") : t("markAllRead")}
-              </button>
+              </Action>
             ) : null}
           </div>
         </div>
@@ -153,7 +154,7 @@ export default function NotificationsPage() {
                   ) : null}
                   {group.requestId ? (
                     <div className="flow-actions">
-                      <Link href={`/permintaan/${group.requestId}`} className="flow-action quiet">{c("detail")}</Link>
+                      <ActionLink href={`/permintaan/${group.requestId}`} tone="quiet" size="md">{c("detail")}</ActionLink>
                     </div>
                   ) : null}
                 </div>

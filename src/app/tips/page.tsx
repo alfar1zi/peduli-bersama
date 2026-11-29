@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Action } from "@/components/action";
 import { FlowBack } from "@/components/flow-back";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -66,7 +67,7 @@ export default function TipsPage() {
             <input id="locationHint" type="text" maxLength={120} {...register("locationHint")} />
           </div>
           {error ? <Notice>{error}</Notice> : null}
-          <button type="submit" className="flow-action primary tips-submit" disabled={isSubmitting}>{t("send")}</button>
+          <Action type="submit" tone="primary" size="lg" className="tips-submit" disabled={isSubmitting}>{t("send")}</Action>
         </form>
       </div>
     </main>
