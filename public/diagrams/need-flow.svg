@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="need-flow-title need-flow-desc" id="need-flow-root">
+        <title id="need-flow-title">How a need becomes help</title>
+        <desc id="need-flow-desc">A resident or neighbour sends a request, the coordinator checks it in private, then an approved card is shown to neighbours who can claim and hand over the help.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #need-flow-root { --color-paper: #f7faf8;
+      --color-ink: #132a1c;
+      --color-muted: #4b5c52;
+      --color-accent: #146c34;
+      --color-accent-tint: rgba(20,108,52,0.08);
+      --color-rule: rgba(19,42,28,0.14);
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #need-flow-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #need-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      #need-flow-root text { font-family: var(--font-sans); }
+      #need-flow-root .name { font-family: var(--font-sans); font-weight: 600; font-size: 14px; fill: var(--color-ink); }
+      #need-flow-root .sub { font-family: var(--font-mono); font-size: 10.5px; fill: var(--color-muted); }
+      #need-flow-root .eyebrow-svg { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; fill: var(--color-muted); }
+      #need-flow-root .arrow-label { font-family: var(--font-mono); font-size: 9.5px; fill: var(--color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      @media print {
+#need-flow-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="need-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4b5c52"/></marker>
+          <marker id="need-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#146c34"/></marker>
+        </defs>
+        <rect x="0" y="0" width="940" height="560" fill="#f7faf8"/>
+
+        <!-- Start (oval) -->
+        <ellipse cx="470" cy="48" rx="120" ry="24" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="470" y="53" text-anchor="middle">Resident or neighbour</text>
+
+        <!-- Ask / report -->
+        <rect x="370" y="108" width="200" height="52" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="470" y="130" text-anchor="middle">Ask or report a need</text>
+        <text class="sub" x="470" y="147" text-anchor="middle">food request</text>
+
+        <line x1="470" y1="72" x2="470" y2="108" stroke="#4b5c52" stroke-width="1.5" marker-end="url(#need-flow-arrow)"/>
+
+        <!-- Coordinator decision (diamond) -->
+        <polygon points="470,184 570,230 470,276 370,230" fill="#f7faf8" stroke="#146c34" stroke-width="2"/>
+        <text class="name" x="470" y="228" text-anchor="middle">Coordinator</text>
+        <text class="name" x="470" y="245" text-anchor="middle">checks in private</text>
+
+        <line x1="470" y1="160" x2="470" y2="184" stroke="#4b5c52" stroke-width="1.5" marker-end="url(#need-flow-arrow)"/>
+
+        <!-- Rejected -->
+        <rect x="700" y="206" width="170" height="48" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="785" y="226" text-anchor="middle">Not shown</text>
+        <text class="sub" x="785" y="243" text-anchor="middle">declined, stays private</text>
+        <line x1="570" y1="230" x2="612" y2="230" stroke="#4b5c52" stroke-width="1.5"/>
+        <line x1="664" y1="230" x2="700" y2="230" stroke="#4b5c52" stroke-width="1.5" marker-end="url(#need-flow-arrow)"/>
+        <rect x="612" y="222" width="52" height="16" fill="#f7faf8"/>
+        <text class="arrow-label" x="638" y="234" text-anchor="middle">no</text>
+
+        <!-- Approved card (accent) -->
+        <rect x="360" y="316" width="220" height="56" rx="6" fill="#f7faf8" stroke="#146c34" stroke-width="2"/>
+        <text class="name" x="470" y="340" text-anchor="middle">Need card, no identity</text>
+        <text class="sub" x="470" y="358" text-anchor="middle">category · place · status</text>
+        <line x1="470" y1="276" x2="470" y2="316" stroke="#146c34" stroke-width="2" marker-end="url(#need-flow-arrow-accent)"/>
+        <rect x="478" y="288" width="52" height="14" fill="#f7faf8"/>
+        <text class="arrow-label" x="504" y="298" text-anchor="middle" fill="#146c34">yes</text>
+
+        <!-- Neighbour claims -->
+        <rect x="360" y="412" width="220" height="52" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="470" y="434" text-anchor="middle">Neighbour claims</text>
+        <text class="sub" x="470" y="451" text-anchor="middle">one active helper</text>
+        <line x1="470" y1="372" x2="470" y2="412" stroke="#4b5c52" stroke-width="1.5" marker-end="url(#need-flow-arrow)"/>
+
+        <!-- Handover + confirm (merge into one idea) -->
+        <rect x="340" y="504" width="260" height="44" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="470" y="523" text-anchor="middle">Handover, then requester confirms</text>
+        <text class="sub" x="470" y="539" text-anchor="middle">neutral point or door delivery</text>
+        <line x1="470" y1="464" x2="470" y2="504" stroke="#4b5c52" stroke-width="1.5" marker-end="url(#need-flow-arrow)"/>
+      </svg>

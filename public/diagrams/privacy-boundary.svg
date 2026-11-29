@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="privacy-title privacy-desc" id="privacy-boundary-root">
+        <title id="privacy-title">Who sees what</title>
+        <desc id="privacy-desc">Residents see only a need card with category, people, handover point, and status. The coordinator alone sees the requester name, phone, unit, and private note.</desc>
+  <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #privacy-boundary-root { --color-paper: #f7faf8;
+      --color-ink: #132a1c;
+      --color-muted: #4b5c52;
+      --color-accent: #146c34;
+      --color-rule: rgba(19,42,28,0.14);
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #privacy-boundary-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #privacy-boundary-root .diagram-container { width: 100%; overflow-x: auto; }
+      #privacy-boundary-root text { font-family: var(--font-sans); }
+      #privacy-boundary-root .name { font-weight: 600; font-size: 14px; fill: var(--color-ink); }
+      #privacy-boundary-root .sub { font-family: var(--font-mono); font-size: 10.5px; fill: var(--color-muted); }
+      #privacy-boundary-root .ring-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; fill: var(--color-muted); text-transform: uppercase; }
+      #privacy-boundary-root .focal { font-weight: 600; font-size: 13px; fill: var(--color-accent); }
+      @media print {
+#privacy-boundary-root .diagram-container { overflow-x: visible; }
+}</style>
+  </defs>
+        <rect x="0" y="0" width="860" height="470" fill="#f7faf8"/>
+
+        <!-- Outer ring: shown to residents -->
+        <rect x="60" y="60" width="740" height="350" rx="8" fill="#132a1c" stroke="#132a1c" stroke-width="1.5" fill-opacity="0.015" stroke-opacity="0.30"/>
+        <rect x="76" y="52" width="150" height="16" fill="#f7faf8"/>
+        <text class="ring-label" x="84" y="64">Shown to residents</text>
+
+        <!-- Public fields -->
+        <rect x="104" y="104" width="180" height="56" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="194" y="127" text-anchor="middle">Need category</text>
+        <text class="sub" x="194" y="145" text-anchor="middle">what is needed</text>
+
+        <rect x="104" y="180" width="180" height="56" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="194" y="203" text-anchor="middle">People and days</text>
+        <text class="sub" x="194" y="221" text-anchor="middle">size and duration</text>
+
+        <rect x="104" y="256" width="180" height="56" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="194" y="279" text-anchor="middle">Handover point</text>
+        <text class="sub" x="194" y="297" text-anchor="middle">where to give</text>
+
+        <rect x="104" y="332" width="180" height="56" rx="6" fill="#f7faf8" stroke="#4b5c52" stroke-width="1.5"/>
+        <text class="name" x="194" y="355" text-anchor="middle">Short status</text>
+        <text class="sub" x="194" y="373" text-anchor="middle">verified, claimed</text>
+
+        <!-- Inner ring: coordinator only -->
+        <rect x="360" y="112" width="392" height="244" rx="8" fill="#146c34" stroke="#146c34" stroke-width="2" fill-opacity="0.03"/>
+        <text class="ring-label" x="386" y="140" fill="#146c34">Coordinator only</text>
+
+        <text class="focal" x="392" y="176">Requester name</text>
+        <text class="focal" x="392" y="212">Phone number</text>
+        <text class="focal" x="392" y="248">Unit or address</text>
+        <text class="focal" x="392" y="284">Private note</text>
+        <text class="sub" x="392" y="322">Never sent to a resident API or card.</text>
+        <text class="sub" x="392" y="342">An automated check fails if a field leaks.</text>
+
+        <!-- Boundary: never crosses -->
+        <line x1="286" y1="228" x2="306" y2="228" stroke="#4b5c52" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="334" y1="228" x2="352" y2="228" stroke="#4b5c52" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <rect x="306" y="220" width="28" height="16" fill="#f7faf8"/>
+        <text class="sub" x="320" y="231" text-anchor="middle">never</text>
+      </svg>

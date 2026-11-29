@@ -12,39 +12,11 @@ There is no payment, no debt note, and no score.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Resident or neighbour] -->|asks or reports| B[Coordinator]
-    B -->|checks in private| C{Approve?}
-    C -->|yes| D[Need card with no identity]
-    C -->|no| E[Rejected, not shown]
-    D --> F[Neighbour claims]
-    F --> G[Handed over]
-    G --> H[Requester confirms]
-    H --> I[Done]
-```
+![How a need becomes help](public/diagrams/need-flow.svg)
 
 The coordinator is the only person who needs to know who asked. A helper only needs to know what is needed and where to hand it over.
 
-```mermaid
-flowchart TB
-    subgraph Private, coordinator only
-        N[Requester name]
-        P[Phone number]
-        U[Unit or address]
-        C[Personal note]
-    end
-    subgraph Shown to residents
-        K[Need category]
-        J[People and days]
-        T[Handover point]
-        S[Short status]
-    end
-    N -.never enters.-> K
-    P -.never enters.-> J
-    U -.never enters.-> T
-    C -.never enters.-> S
-```
+![Who sees what](public/diagrams/privacy-boundary.svg)
 
 An automated test checks this boundary. If an identity field reaches a resident card, the test fails.
 
