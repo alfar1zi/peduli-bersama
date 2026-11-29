@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { FlowBack } from "@/components/flow-back";
 import { PendingVerification } from "@/components/pending-verification";
 
 /**
@@ -35,6 +36,7 @@ export default function PendingPage() {
       </svg>
 
       <div className="role-content">
+       <div className="auth-back-row"><FlowBack fallback="/" className="auth-back" /></div>
         <PendingVerification variant="membership" />
       </div>
 

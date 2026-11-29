@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { ActionLink } from "@/components/action";
+import { FlowBack } from "@/components/flow-back";
 import { fetcher } from "@/lib/client/fetcher";
 import { useNeedCardLabels } from "@/lib/client/labels";
 
@@ -84,6 +85,7 @@ export default function MyRequestsPage() {
   return (
     <main className="myreq-page">
       <header className="myreq-header">
+        <FlowBack fallback="/dashboard" />
         <div className="myreq-header-copy">
           <h1>{t("pageTitle")}</h1>
           <p>{t("pageSubtitle")}</p>

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { signIn } from "next-auth/react";
+import { FlowBack } from "@/components/flow-back";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
@@ -114,6 +115,7 @@ export default function VerifyPage() {
             </svg>
           </span>
 
+          <div className="auth-back-row"><FlowBack fallback="/masuk" className="auth-back" /></div>
           <h1 className="auth-title">{t("title")}</h1>
           <p className="auth-help">{t("help", { phone })}</p>
 

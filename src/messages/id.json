@@ -87,7 +87,8 @@
     "sendTip": "Kirim laporan",
     "addOffer": "Tambah penawaran",
     "createInvite": "Buat undangan",
-    "markRead": "Tandai dibaca"
+    "markRead": "Tandai dibaca",
+    "viewDetail": "Lihat detail"
   },
   "categories": {
     "STAPLE_FOOD": "Bahan pokok",
@@ -142,7 +143,15 @@
       "noteRequired": "Catatan privat wajib diisi.",
       "consentText": "Saya menyatakan bahwa informasi yang saya berikan adalah benar dan dapat diverifikasi oleh Coordinator.",
       "submit": "Ajukan Permintaan",
-      "submitting": "Mengirim"
+      "submitting": "Mengirim",
+      "privacyLine": "Hanya Coordinator yang melihat identitas dan catatan Anda. Warga lain hanya melihat kebutuhannya.",
+      "noteHint": "Tulis singkat apa yang Anda butuhkan. Jangan cantumkan nomor telepon.",
+      "sectionNeedTitle": "Kebutuhan Anda",
+      "sectionNeedSub": "Ceritakan apa dan untuk berapa lama.",
+      "sectionFitTitle": "Kebutuhan khusus",
+      "sectionFitSub": "Pilih yang sesuai. Boleh kosong.",
+      "sectionNoteTitle": "Catatan untuk Coordinator",
+      "sectionNoteSub": "Hanya Coordinator yang membaca ini."
     },
     "needs": {
       "title": "Butuh Bantuan",
@@ -166,7 +175,12 @@
       "chipAll": "Semua",
       "chipStaple": "Sembako",
       "chipMeal": "Makanan matang",
-      "chipBaby": "Bayi / khusus"
+      "chipBaby": "Bayi / khusus",
+      "filterTitle": "Saring permintaan",
+      "filterSubtitle": "Pilih cara serah, urgensi, dan urutan.",
+      "filterClose": "Tutup saringan",
+      "filterReset": "Atur ulang",
+      "filterApply": "Tampilkan {count} permintaan"
     },
     "queue": {
       "title": "Antrean koordinator",
@@ -354,7 +368,17 @@
       "close": "Tutup",
       "newOffer": "Penawaran baru tersimpan.",
       "photoLabel": "Foto barang (opsional)",
-      "photoPreviewAlt": "Pratinjau foto barang"
+      "photoPreviewAlt": "Pratinjau foto barang",
+      "formSubtitle": "Isi singkat. Coordinator akan mencocokkan dengan permintaan yang sesuai.",
+      "formItemTitle": "Apa yang Anda berikan",
+      "formSummaryPlaceholder": "Contoh: paket sembako, makanan siap saji",
+      "formSummaryError": "Tulis apa yang bisa Anda berikan.",
+      "formQuantityPlaceholder": "Contoh: 3 paket atau 10 porsi",
+      "formQuantityError": "Tulis estimasi jumlah.",
+      "formHandoverTitle": "Kapan dan bagaimana diserahkan",
+      "formUntilError": "Pilih tanggal dan jam berlaku.",
+      "formNotePlaceholder": "Contoh: dititipkan di pos satpam",
+      "photoPick": "Pilih foto"
     },
     "myRequests": {
       "title": "Permintaan saya",
@@ -423,7 +447,18 @@
       "confirmRejectTitle": "Tolak permintaan ini?",
       "confirmRejectBody": "Pemohon akan melihat status ditolak.",
       "confirmRejectYes": "Ya, tolak",
-      "confirmRejectNo": "Batal"
+      "confirmRejectNo": "Batal",
+      "memberEyebrow": "Kebutuhan di komunitas Anda",
+      "memberTitle": "Permintaan ini",
+      "memberWhy": "Tetangga Anda membutuhkan bantuan. Informasi di bawah sengaja dibuat umum untuk menjaga privasi keluarga.",
+      "whyMatters": "Mengapa ini penting",
+      "whyMattersText": "Bantuan tepat waktu meringankan beban keluarga ini.",
+      "handoverTitle": "Tempat serah",
+      "handoverText": "Serahkan bantuan di titik serah komunitas. Koordinator yang menyampaikan ke keluarga.",
+      "claimLead": "Jika Anda bisa membantu, kabari koordinator sekarang.",
+      "claimNote": "Saat Anda membantu, permintaan ini dikunci untuk Anda selama 24 jam.",
+      "helpDetail": "Lihat detail bantuan",
+      "days": "{count} hari"
     },
     "tips": {
       "title": "Laporan privat",
@@ -568,9 +603,10 @@
     "match": "Cocokkan & Salurkan",
     "invite": "Undang Warga Baru",
     "offersCount": "Penawaran",
-    "roleKETUA_RT": "Pak RT",
-    "roleKETUA_RW": "Pak RW",
-    "roleSATPAM": "Pak Satpam",
-    "rolePENGURUS": "Pak Pengurus"
+    "roleKETUA_RT": "Ketua RT",
+    "roleKETUA_RW": "Ketua RW",
+    "roleSATPAM": "Satpam",
+    "rolePENGURUS": "Pengurus",
+    "roleLAINNYA": "Lainnya"
   }
 }

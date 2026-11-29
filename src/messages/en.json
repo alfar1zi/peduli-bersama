@@ -87,7 +87,8 @@
     "sendTip": "Send report",
     "addOffer": "Add offer",
     "createInvite": "Create invite",
-    "markRead": "Mark as read"
+    "markRead": "Mark as read",
+    "viewDetail": "View detail"
   },
   "categories": {
     "STAPLE_FOOD": "Staple food",
@@ -142,7 +143,15 @@
       "noteRequired": "A private note is required.",
       "consentText": "I declare that the information I gave is true and can be verified by the Coordinator.",
       "submit": "Submit request",
-      "submitting": "Submitting"
+      "submitting": "Submitting",
+      "privacyLine": "Only the Coordinator sees your identity and note. Neighbours see just the need.",
+      "noteHint": "Write briefly what you need. Do not include a phone number.",
+      "sectionNeedTitle": "Your need",
+      "sectionNeedSub": "Tell us what and for how long.",
+      "sectionFitTitle": "Special needs",
+      "sectionFitSub": "Pick what applies. You may skip this.",
+      "sectionNoteTitle": "Note for the Coordinator",
+      "sectionNoteSub": "Only the Coordinator reads this."
     },
     "needs": {
       "title": "Needs",
@@ -166,7 +175,12 @@
       "chipAll": "All",
       "chipStaple": "Staples",
       "chipMeal": "Cooked meals",
-      "chipBaby": "Baby / special"
+      "chipBaby": "Baby / special",
+      "filterTitle": "Filter requests",
+      "filterSubtitle": "Choose handover, urgency, and order.",
+      "filterClose": "Close filters",
+      "filterReset": "Reset",
+      "filterApply": "Show {count} requests"
     },
     "queue": {
       "title": "Coordinator queue",
@@ -354,7 +368,17 @@
       "close": "Close",
       "newOffer": "Offer saved.",
       "photoLabel": "Photo of the item (optional)",
-      "photoPreviewAlt": "Item photo preview"
+      "photoPreviewAlt": "Item photo preview",
+      "formSubtitle": "Keep it short. The Coordinator will match it to a fitting request.",
+      "formItemTitle": "What you can give",
+      "formSummaryPlaceholder": "For example: staple food package, cooked meal",
+      "formSummaryError": "Write what you can give.",
+      "formQuantityPlaceholder": "For example: 3 packages or 10 portions",
+      "formQuantityError": "Write an estimated quantity.",
+      "formHandoverTitle": "When and how to hand it over",
+      "formUntilError": "Choose the date and time it is available.",
+      "formNotePlaceholder": "For example: left at the security post",
+      "photoPick": "Choose photo"
     },
     "myRequests": {
       "title": "My requests",
@@ -423,7 +447,18 @@
       "confirmRejectTitle": "Decline this request?",
       "confirmRejectBody": "The requester will see a declined status.",
       "confirmRejectYes": "Yes, decline",
-      "confirmRejectNo": "Cancel"
+      "confirmRejectNo": "Cancel",
+      "memberEyebrow": "A need in your community",
+      "memberTitle": "About this request",
+      "memberWhy": "A neighbour needs help. The details below are kept general on purpose to protect the family.",
+      "whyMatters": "Why it matters",
+      "whyMattersText": "Timely help eases the load on this household.",
+      "handoverTitle": "Where to hand over",
+      "handoverText": "Leave the items at the community handover point. A coordinator passes them to the family.",
+      "claimLead": "If you can help, let the coordinator know now.",
+      "claimNote": "When you help, this request is reserved for you for 24 hours.",
+      "helpDetail": "View help details",
+      "days": "{count} days"
     },
     "tips": {
       "title": "Private report",
@@ -568,9 +603,10 @@
     "match": "Match & deliver",
     "invite": "Invite residents",
     "offersCount": "Offers",
-    "roleKETUA_RT": "Mr RT",
-    "roleKETUA_RW": "Mr RW",
-    "roleSATPAM": "Mr Guard",
-    "rolePENGURUS": "Mr Manager"
+    "roleKETUA_RT": "Chairman",
+    "roleKETUA_RW": "Chairman",
+    "roleSATPAM": "Security",
+    "rolePENGURUS": "Manager",
+    "roleLAINNYA": "Other"
   }
 }

@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 /**
  * The one action component.
  *
- * On paper, a button is a printed block, not a chip of plastic: a filled brick
+ * On paper, a button is a printed block, not a chip of plastic: a filled green
  * rectangle for the single thing the screen asks for, an outlined rectangle for
- * the alternative, and underlined text for a tertiary route. No shadow, no
- * gradient, no lift on press: the fill simply darkens.
+ * the alternative, and underlined green text for a tertiary route. No shadow,
+ * no gradient, no lift on press: the fill simply darkens.
  *
  * Navigation and form submission share the same appearance, so `ActionLink` is
  * a real anchor rather than a button wrapped around one.
@@ -21,9 +21,9 @@ const action = cva(
   {
     variants: {
       tone: {
-        primary: "w-full bg-brick-600 text-white active:bg-brick-700 disabled:bg-rule-strong",
+        primary: "w-full bg-[#146c34] text-white active:bg-[#0e702e] disabled:bg-rule-strong",
         quiet: "w-full border border-rule bg-sheet text-ink-900 active:bg-wash",
-        bare: "text-brick-600 underline decoration-1 underline-offset-4 active:text-brick-700",
+        bare: "text-[#146c34] underline decoration-1 underline-offset-4 active:text-[#0e702e]",
       },
       size: {
         md: "min-h-12 px-5",

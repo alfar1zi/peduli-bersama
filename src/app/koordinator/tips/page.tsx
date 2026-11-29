@@ -1,5 +1,6 @@
 "use client";
 
+import { FlowBack } from "@/components/flow-back";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
@@ -21,7 +22,7 @@ export default function CoordinatorTipsPage() {
 
   return (
     <main className="tips-page">
-      <header className="flow-header"><h1>{t("title")}</h1><p>{t("subtitle")}</p></header>
+      <header className="flow-header"><div className="flow-header-row"><FlowBack fallback="/dashboard" /><div><h1>{t("title")}</h1><p>{t("subtitle")}</p></div></div></header>
       <div className="flow-body">
         {tips.data && items.length === 0 ? <div className="flow-empty">{t("empty")}</div> : null}
         <ul className="flow-list">

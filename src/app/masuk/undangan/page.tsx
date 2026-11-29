@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { FlowBack } from "@/components/flow-back";
 import { Notice } from "@/components/ui";
 
 export default function RedeemInvitePage() {
@@ -64,6 +65,7 @@ export default function RedeemInvitePage() {
       </svg>
       <div className="role-content">
         <div className="auth-state">
+          <div className="auth-back-row"><FlowBack fallback="/" className="auth-back" /></div>
           <h1 className="auth-title">{t("title")}</h1>
           <p className="auth-help">{t("subtitle")}</p>
           <div className="auth-card">

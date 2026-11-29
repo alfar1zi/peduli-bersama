@@ -2,6 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import Link from "next/link";
+import { FlowBack } from "@/components/flow-back";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { useEffect, useState } from "react";
@@ -42,7 +43,7 @@ export default function AccountPage() {
 
   return (
     <main className="account-page">
-      <header className="flow-header"><h1>{t("account")}</h1><p>{t("accountHint")}</p></header>
+      <header className="flow-header"><div className="flow-header-row"><FlowBack fallback="/dashboard" /><div><h1>{t("account")}</h1><p>{t("accountHint")}</p></div></div></header>
       <div className="flow-body">
         {me.data ? (
           <>
@@ -67,7 +68,7 @@ export default function AccountPage() {
               <div className="account-logout-confirm" role="alertdialog" aria-label={t("logoutConfirmTitle")}>
                 <strong>{t("logoutConfirmTitle")}</strong>
                 <div className="account-logout-actions">
-                  <button type="button" className="flow-action ghost" onClick={() => void signOut({ callbackUrl: "/" })}>
+                  <button type="button" className="flow-action destructive" onClick={() => void signOut({ callbackUrl: "/" })}>
                     {t("logoutYes")}
                   </button>
                   <button type="button" className="flow-action ghost" onClick={() => setConfirmLogout(false)}>
@@ -78,8 +79,7 @@ export default function AccountPage() {
             ) : (
               <button
                 type="button"
-                className="flow-action ghost account-logout"
-                style={{ width: "auto", border: "none", background: "transparent", paddingLeft: 0 }}
+                className="flow-action destructive account-logout"
                 onClick={() => setConfirmLogout(true)}
               >
                 {t("logout")}
