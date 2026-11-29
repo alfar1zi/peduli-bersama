@@ -2290,16 +2290,17 @@ body:has(main.ramp) {
 }
 
 .form-section-index {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  place-items: center;
-  border-radius: 8px;
-  background: #eaf5ed;
-  color: var(--color-primary-deep);
-  font-size: 11px;
+  display: block;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: 15px;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  opacity: 0.6;
 }
 
 .form-section-title {
@@ -2546,16 +2547,9 @@ body:has(main.ramp) {
 
 .form-need-chip.checked .form-chip-box { border-color: var(--color-primary-deep); background: var(--color-primary-deep); color: #fff; }
 
-.form-chip-icon {
-  display: inline-block;
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-.form-chip-icon.colored { width: 20px; height: 20px; flex-basis: 20px; }
+.form-chip-icon { display: inline-block; width: 18px; height: 18px; flex: 0 0 18px; color: var(--color-primary-deep); }
+.form-category-icon { color: var(--color-primary); }
+.form-category-option.active .form-category-icon { color: var(--color-primary-deep); }
 
 .form-textarea {
   width: 100%;
@@ -2690,26 +2684,27 @@ body:has(main.ramp) {
 
 .offer-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
   margin-top: 14px;
-  border: 1px solid #e3ebe5;
-  border-radius: 999px;
-  background: #fff;
+  border: 0;
+  background: transparent;
+  padding: 0;
   padding: 4px;
 }
 
 .offer-tab {
-  height: var(--size-tab);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
+  height: 40px;
+  border: 1px solid #e3ebe5;
+  border-radius: 10px;
+  background: #fff;
   color: #26382d;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.offer-tab.active { background: var(--color-primary); color: #fff; font-weight: 700; }
+.offer-tab.active { background: var(--color-primary); color: #fff; font-weight: 700; border-color: var(--color-primary); }
 
 .offer-body { max-width: 480px; margin: 0 auto; padding: 8px 16px 0; }
 
@@ -2757,6 +2752,7 @@ body:has(main.ramp) {
 }
 
 .offer-thumb img { width: 58px; height: 58px; object-fit: contain; }
+.offer-thumb-icon { color: var(--color-primary); }
 .offer-info { flex: 1; min-width: 0; }
 
 .offer-title-row {
@@ -2823,7 +2819,7 @@ body:has(main.ramp) {
 .offer-meta-icon.cloche { background-image: url("/brand/offer-cloche.svg"); }
 .offer-meta-icon.calendar { background-image: url("/brand/offer-calendar-days.svg"); }
 
-.offer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.offer-actions { display: grid; grid-template-columns: 1fr; margin-top: 10px; }
 
 .offer-action {
   display: inline-flex;
@@ -3002,6 +2998,7 @@ body:has(main.ramp) {
 }
 
 .offer-thumb img { width: 58px; height: 58px; object-fit: contain; }
+.offer-thumb-icon { color: var(--color-primary); }
 
 /* ------------------------------------------------------------------
    My requests log
@@ -4161,3 +4158,57 @@ body:has(main.authority-page) { padding-bottom: 0; }
 .authority-preview-head a { color: var(--color-primary-deep); font-size: 12.5px; font-weight: 600; }
 .authority-preview-head button { min-height: 44px; min-width: 44px; border: 0; background: transparent; font-size: 20px; color: #4b5c52; }
 .authority-preview iframe, .authority-preview img { flex: 1; width: 100%; border: 0; object-fit: contain; background: #f7faf8; }
+
+/* ---- Surface texture ----------------------------------------------------
+   Premium feel, no decorative pattern. Depth comes from a hairline edge, a
+   top bevel highlight, a soft layered shadow, and mechanical press physics.
+   A single faint top-light gradient gives the paper a lit edge. */
+.flow-card,
+.queue-card,
+.offer-card,
+.form-section-card,
+.account-nav,
+.form-category-option {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%);
+  border-color: rgb(19 42 28 / 0.10);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1px 2px rgb(9 58 26 / 0.04),
+    0 12px 28px -20px rgb(9 58 26 / 0.24);
+}
+
+.offer-status,
+.queue-urgency,
+.account-role-badge,
+.form-check-badge {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 1px 1px rgb(9 58 26 / 0.05);
+  border: 1px solid rgb(19 42 28 / 0.08);
+}
+
+.auth-submit,
+.form-submit,
+.offer-cta,
+.match-submit,
+.account-logout {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.06));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    0 1px 0 rgb(9 58 26 / 0.20),
+    0 8px 18px -12px rgb(9 58 26 / 0.42);
+}
+
+.auth-submit:active,
+.form-submit:active,
+.offer-cta:active,
+.match-submit:active {
+  background-image: linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.11));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.bottom-navbar {
+  background-image: linear-gradient(180deg, #ffffff, #fdfefd);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 -1px 0 rgb(19 42 28 / 0.06),
+    0 -10px 24px -14px rgb(9 58 26 / 0.20);
+}

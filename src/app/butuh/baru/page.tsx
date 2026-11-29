@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Baby, Basket, BowlFood, BowlSteam, Check, Drop, Info, Package, Pepper } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -13,18 +14,18 @@ import { Notice } from "@/components/ui";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
 
 const FIT_TAGS = [
-  { value: "SOFT_FOOD", icon: "/brand/ic-utensils.svg", colored: false },
-  { value: "NO_SPICY", icon: "/brand/ic-no-spicy.svg", colored: true },
-  { value: "EASY_TO_OPEN", icon: "/brand/ic-easy_open.svg", colored: false },
-  { value: "BABY_FORMULA", icon: "/brand/ic-baby-formula.png", colored: true },
-  { value: "LACTOSE_FREE", icon: "/brand/ic-lactose-free.svg", colored: true },
-  { value: "OTHER", icon: "/brand/ic-info.svg", colored: false },
+  { value: "SOFT_FOOD", icon: BowlSteam },
+  { value: "NO_SPICY", icon: Pepper },
+  { value: "EASY_TO_OPEN", icon: Package },
+  { value: "BABY_FORMULA", icon: Baby },
+  { value: "LACTOSE_FREE", icon: Drop },
+  { value: "OTHER", icon: Info },
 ] as const;
 
 const CATEGORY_OPTIONS = [
-  { value: "STAPLE_FOOD", icon: "/brand/cat-sembako.png" },
-  { value: "COOKED_MEAL", icon: "/brand/cat-masakan.png" },
-  { value: "BABY_OR_SPECIAL_FOOD", icon: "/brand/cat-bayi.png" },
+  { value: "STAPLE_FOOD", icon: Basket },
+  { value: "COOKED_MEAL", icon: BowlFood },
+  { value: "BABY_OR_SPECIAL_FOOD", icon: Baby },
 ] as const;
 
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5] as const;
@@ -167,6 +168,7 @@ export default function NewRequestPage() {
             <div className="form-category-grid">
               {CATEGORY_OPTIONS.map((option) => {
                 const active = category === option.value;
+                const CategoryIcon = option.icon;
                 return (
                   <button
                     key={option.value}
@@ -176,9 +178,9 @@ export default function NewRequestPage() {
                     onClick={() => setValue("category", option.value, { shouldValidate: true })}
                   >
                     <span className="form-check-badge" aria-hidden="true">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                      <Check size={11} weight="bold" />
                     </span>
-                    <Image src={option.icon} alt="" width={56} height={56} />
+                    <CategoryIcon size={40} weight="duotone" className="form-category-icon" aria-hidden="true" />
                     <span>{catT(option.value)}</span>
                   </button>
                 );
@@ -272,6 +274,7 @@ export default function NewRequestPage() {
             <div className="form-chip-wrap">
               {FIT_TAGS.map((tag) => {
                 const active = selectedTags.includes(tag.value);
+                const TagIcon = tag.icon;
                 return (
                   <button
                     key={tag.value}
@@ -281,9 +284,9 @@ export default function NewRequestPage() {
                     onClick={() => toggleTag(tag.value)}
                   >
                     <span className="form-chip-box" aria-hidden="true">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                      <Check size={11} weight="bold" />
                     </span>
-                    <span className={`form-chip-icon${tag.colored ? " colored" : ""}`} style={{ backgroundImage: `url(${tag.icon})` }} aria-hidden="true" />
+                    <TagIcon size={18} weight="duotone" className="form-chip-icon" aria-hidden="true" />
                     {tagT(tag.value)}
                   </button>
                 );

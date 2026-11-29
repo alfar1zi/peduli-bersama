@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Baby, Basket, BowlFood, Package } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -143,9 +144,10 @@ export default function OffersPage() {
 
   function offerIcon(summary: string) {
     const lower = summary.toLocaleLowerCase("id-ID");
-    if (lower.includes("sembako") || lower.includes("beras")) return "/brand/cat-sembako.png";
-    if (lower.includes("bayi") || lower.includes("susu")) return "/brand/cat-bayi.png";
-    return "/brand/cat-masakan-offer.png";
+    if (lower.includes("sembako") || lower.includes("beras")) return Basket;
+    if (lower.includes("bayi") || lower.includes("susu")) return Baby;
+    if (lower.includes("masak") || lower.includes("porsi")) return BowlFood;
+    return Package;
   }
 
   return (
@@ -166,7 +168,7 @@ export default function OffersPage() {
           {t("offerCta")}
         </button>
 
-        <div className="offer-tabs" role="tablist" aria-label={t("pageTitle")} style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+        <div className="offer-tabs" role="tablist" aria-label={t("pageTitle")}>
           {(
             [
               ["aktif", t("tabActive"), counts.aktif],
@@ -181,7 +183,6 @@ export default function OffersPage() {
               role="tab"
               aria-selected={tab === key}
               className={`offer-tab${tab === key ? " active" : ""}`}
-              style={{ fontSize: 11 }}
               onClick={() => setTab(key)}
             >
               {label} ({count})
@@ -206,7 +207,7 @@ export default function OffersPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={`/api/offers/${offer.id}/photo`} alt="" />
                     ) : (
-                      <Image src={offerIcon(offer.summary)} alt="" width={60} height={60} />
+                      (() => { const Icon = offerIcon(offer.summary); return <Icon size={38} weight="duotone" className="offer-thumb-icon" aria-hidden="true" />; })()
                     )}
                   </div>
                   <div className="offer-info">
@@ -229,16 +230,16 @@ export default function OffersPage() {
                       </span>
                     </div>
 
-                    {offer.isOwner && offer.status === "OPEN" ? (
-                      <div className="offer-actions">
-                        <button type="button" className="offer-action cancel" onClick={() => void cancelOffer(offer.id)}>
-                          <span className="offer-action-icon trash" aria-hidden="true" />
-                          {t("cancel")}
-                        </button>
-                      </div>
-                    ) : null}
                   </div>
                 </div>
+                {offer.isOwner && offer.status === "OPEN" ? (
+                  <div className="offer-actions">
+                    <button type="button" className="offer-action cancel" onClick={() => void cancelOffer(offer.id)}>
+                      <span className="offer-action-icon trash" aria-hidden="true" />
+                      {t("cancel")}
+                    </button>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>
