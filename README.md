@@ -81,6 +81,15 @@ One app serves both the screens and the API. Vercel runs the app; Neon stores th
 
 The authority console lives at `/otoritas`. It is separate from the resident flow. Its account is set by `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the live environment.
 
-## Tooling
+## Technology and AI usage
 
-A coding agent helped the team write the code and documents. The team gave the direction. The team reviewed the design, the language, and the final result.
+The app uses Next.js, TypeScript, PostgreSQL on Neon, and Drizzle ORM. Tailwind CSS and accessible components keep the mobile interface consistent. Tests run with Vitest and Playwright. Vercel hosts the app and its API.
+
+The team used Claude Code with the DeepSeek V4.1 Flash model as a coding assistant. Its role was limited to three areas:
+
+- Code and development. The assistant drafted code for the app and its tests. The team gave the direction and reviewed every change.
+- Design reference. The assistant suggested layout and interaction options. The team chose the final visual direction.
+- Report writing. The assistant helped draft the written proposal. The team checked every claim and edited the final text.
+
+The assistant did not make design decisions on its own. It did not replace team review. No personal data from real residents was used. Demo people and requests are fictional.
+
