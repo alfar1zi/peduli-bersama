@@ -26,6 +26,11 @@ export const FULL_SCREEN_ROUTES = ["/butuh/baru"] as const;
 
 export const HEADERLESS_ROUTES = ["/dashboard"] as const;
 
+/** Authority console is an out-of-band tool, not part of the mobile app shell. */
+export function isAdminRoute(pathname: string): boolean {
+  return pathname === "/otoritas" || pathname.startsWith("/otoritas/");
+}
+
 export function isOnRampRoute(pathname: string): boolean {
   return ON_RAMP_ROUTES.some((route) => route === pathname);
 }

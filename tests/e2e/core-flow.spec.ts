@@ -96,7 +96,11 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
       created = (await response.json()) as { id?: string };
     },
   );
-  await expect(page).toHaveURL(/\/butuh$/);
+  // A submitted request lands on the owner's pending list with an explicit
+  // status banner; the public feed only shows verified requests.
+  await expect(page).toHaveURL(/\/permintaan-saya\?tab=aktif&submitted=1$/);
+  await expect(page.getByRole("status").first()).toContainText("Menunggu Verifikasi");
+  await expect(page.getByRole("status").first()).toContainText("Pengajuan Anda sedang ditinjau oleh Coordinator.");
   // A fresh login supersedes the previous session; no sign-out needed here.
   await login(page, "081111111111");
   await page.goto("/koordinator/antrian");

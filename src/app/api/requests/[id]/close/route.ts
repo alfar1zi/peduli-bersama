@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api";
 import { AuthError, requireUser } from "@/lib/auth/guards";
@@ -12,10 +13,14 @@ class AlreadyDecidedError extends Error {
     this.name = "AlreadyDecidedError";
   }
 }
+const schema = z.object({ reason: z.string().min(1).max(500) });
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
+
     const context = await requireUser();
     const db = getDb();
     const row = (await db.select().from(requests).where(eq(requests.id, id)).limit(1))[0];
@@ -49,7 +54,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
         entityId: id,
         type: "REQUEST_CLOSED",
         actorUserId: context.user.id,
-        meta: { outcome: decision.closeOutcome },
+        meta: { outcome: decision.closeOutcome, reason: parsed.data.reason },
       });
     });
 

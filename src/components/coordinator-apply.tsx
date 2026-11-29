@@ -95,7 +95,18 @@ export function CoordinatorApply({
       const response = await fetch("/api/coordinator/applications", { method: "POST", body: form });
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(payload.error === "INVALID_FILE_COUNT" ? t("needTwo") : t("failed"));
+        const ERROR_KEY: Record<string, string> = {
+          INVALID_FILE_COUNT: "needTwo",
+          INVALID_FILE_TYPE: "errFileContent",
+          INVALID_FILE_CONTENT: "errFileContent",
+          FILE_TOO_LARGE: "errFileContent",
+          ALREADY_SUBMITTED: "errDuplicate",
+          TOO_MANY_ATTEMPTS: "errRate",
+          STORAGE_FAILED: "errStorage",
+          BAD_ORIGIN: "errOrigin",
+          INVALID_INPUT: "errInput",
+        };
+        setError(t((ERROR_KEY[payload.error ?? ""] ?? "failed") as "failed"));
         return;
       }
       onSubmitted();

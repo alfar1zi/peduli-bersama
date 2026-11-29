@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -158,4 +158,79 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ status: "received", applicationId: application.id }, { status: 201 });
+}
+
+/**
+ * Review list for an active coordinator.
+ *
+ * Applications are not tied to a community row: the applicant names the
+ * community before one exists. Any coordinator with an active membership can
+ * review them. The DTO deliberately omits both phone columns; the documents
+ * are the only identity evidence, and they have their own guarded route.
+ */
+export async function GET() {
+  // Loaded here, not at module scope: the integration suite imports POST only,
+  // and a static auth import drags next-auth's ESM-only `next/server` path into
+  // vitest, which cannot resolve it under Next 16.
+  const [{ handleApiError }] = await Promise.all([import("@/lib/api")]);
+  try {
+    const [{ requireSuperAdmin }] = await Promise.all([import("@/lib/auth/guards")]);
+    await requireSuperAdmin();
+
+    const db = getDb();
+    const rows = await db
+      .select({
+        id: coordinatorApplications.id,
+        fullName: coordinatorApplications.fullName,
+        position: coordinatorApplications.position,
+        communityName: coordinatorApplications.communityName,
+        status: coordinatorApplications.status,
+        createdAt: coordinatorApplications.createdAt,
+      })
+      .from(coordinatorApplications)
+      .orderBy(desc(coordinatorApplications.createdAt));
+
+    const fileRows = rows.length
+      ? await db
+          .select({
+            id: coordinatorApplicationFiles.id,
+            applicationId: coordinatorApplicationFiles.applicationId,
+            fileName: coordinatorApplicationFiles.fileName,
+            mimeType: coordinatorApplicationFiles.mimeType,
+            byteSize: coordinatorApplicationFiles.byteSize,
+            checksum: coordinatorApplicationFiles.checksum,
+          })
+          .from(coordinatorApplicationFiles)
+          .where(
+            inArray(
+              coordinatorApplicationFiles.applicationId,
+              rows.map((item) => item.id),
+            ),
+          )
+          .orderBy(coordinatorApplicationFiles.createdAt)
+      : [];
+
+    const filesByApplication = new Map<string, typeof fileRows>();
+    for (const file of fileRows) {
+      const group = filesByApplication.get(file.applicationId) ?? [];
+      group.push(file);
+      filesByApplication.set(file.applicationId, group);
+    }
+
+    return NextResponse.json({
+      items: rows.map((item) => ({
+        ...item,
+        createdAt: item.createdAt.toISOString(),
+        files: (filesByApplication.get(item.id) ?? []).map((file) => ({
+          id: file.id,
+          fileName: file.fileName,
+          mimeType: file.mimeType,
+          byteSize: file.byteSize,
+          checksum: file.checksum,
+        })),
+      })),
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
 }

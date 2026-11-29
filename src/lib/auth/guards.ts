@@ -48,3 +48,24 @@ export async function requireCoordinator(communityId: string) {
   }
   return context;
 }
+
+/**
+ * Superadmin is an out-of-band operator, not an app role. Access is granted
+ * only through a per-deployment allowlist. An empty allowlist denies everyone.
+ * Plain numbers are hashed on read so the source never holds a phone number.
+ */
+export async function requireSuperAdmin() {
+  const context = await requireUser();
+  const raw = process.env.SUPERADMIN_PHONES?.trim();
+  if (!raw) throw new AuthError("Superadmin access required", 403);
+
+  const { eq } = await import("drizzle-orm");
+  const { users } = await import("@/lib/db/schema");
+  const { hashPhone, normalizePhone } = await import("@/lib/auth/crypto");
+  const allowed = new Set(
+    raw.split(",").map((value) => hashPhone(normalizePhone(value.trim()))).filter(Boolean),
+  );
+  const [row] = await getDb().select({ phoneHash: users.phoneHash }).from(users).where(eq(users.id, context.user.id)).limit(1);
+  if (!row || !allowed.has(row.phoneHash)) throw new AuthError("Superadmin access required", 403);
+  return context;
+}

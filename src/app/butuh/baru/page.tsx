@@ -127,7 +127,7 @@ export default function NewRequestPage() {
         const body = (await response.json()) as { error?: string };
         throw new Error(body.error ?? "REQUEST_FAILED");
       }
-      router.push("/butuh");
+      router.push("/permintaan-saya?tab=aktif&submitted=1");
     } catch {
       setServerError(t("failed"));
     }

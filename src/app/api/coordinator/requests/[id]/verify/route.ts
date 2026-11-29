@@ -40,8 +40,12 @@ export async function POST(
       await db.select().from(needers).where(eq(needers.id, row.neederId)).limit(1)
     )[0];
 
+    // ARCHITECTURE §6: an assisted needer (non-self contact or a caregiver)
+    // cannot be verified until consent is recorded; a self-service needer has
+    // no such guard even when a consent record exists.
+    const assisted = needer?.contactVia !== "SELF" || needer?.caregiverUserId != null;
     const result = transition(row.state, "VERIFY", "COORDINATOR", {
-      assisted: needer?.consentStatus === "RECORDED",
+      assisted,
       consentRecorded: needer?.consentStatus === "RECORDED",
     });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });

@@ -1,8 +1,9 @@
 import { and, eq, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { notifyCoordinators } from "@/lib/domain/notifications";
 import { transition } from "@/lib/domain/requestMachine";
 import { getDb } from "@/lib/db";
-import { claims, events, requests } from "@/lib/db/schema";
+import { claims, events, notifications, offers, requests } from "@/lib/db/schema";
 
 export async function POST(request: Request) {
   // Vercel Cron sends CRON_SECRET; local and existing setups use JOBS_SECRET.
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
   const now = new Date();
   let expiredClaims = 0;
   let expiredRequests = 0;
+  let expiredOffers = 0;
 
   const staleClaims = await db
     .select()
@@ -48,6 +50,15 @@ export async function POST(request: Request) {
           entityId: claim.id,
           type: "CLAIM_EXPIRED",
         });
+        await notifyCoordinators(tx, requestRow.communityId, "CLAIM_EXPIRED", { requestId: claim.requestId });
+        // The helper loses the reserved request; tell them even when the
+        // community has no active coordinator to notify.
+        await tx.insert(notifications).values({
+          userId: claim.helperUserId,
+          communityId: requestRow.communityId,
+          type: "CLAIM_EXPIRED",
+          payload: { requestId: claim.requestId },
+        });
       }
       expiredClaims += 1;
     });
@@ -74,11 +85,37 @@ export async function POST(request: Request) {
         entityId: row.id,
         type: "REQUEST_EXPIRED",
       });
+      await notifyCoordinators(tx, row.communityId, "REQUEST_EXPIRED", { requestId: row.id });
       expiredRequests += 1;
     });
   }
 
-  return NextResponse.json({ expiredClaims, expiredRequests });
+  // A past its availableUntil window an offer cannot be fulfilled. The
+  // guarded update keeps a repeated tick from emitting a second event.
+  const staleOffers = await db
+    .select({ id: offers.id, communityId: offers.communityId })
+    .from(offers)
+    .where(and(eq(offers.status, "OPEN"), lt(offers.availableUntil, now)));
+
+  for (const offer of staleOffers) {
+    await db.transaction(async (tx) => {
+      const expired = await tx
+        .update(offers)
+        .set({ status: "EXPIRED" })
+        .where(and(eq(offers.id, offer.id), eq(offers.status, "OPEN"), lt(offers.availableUntil, now)))
+        .returning({ id: offers.id });
+      if (expired.length === 0) return;
+      await tx.insert(events).values({
+        communityId: offer.communityId,
+        entityType: "OFFER",
+        entityId: offer.id,
+        type: "OFFER_EXPIRED",
+      });
+      expiredOffers += 1;
+    });
+  }
+
+  return NextResponse.json({ expiredClaims, expiredRequests, expiredOffers });
 }
 
 // Vercel Cron invokes GET; local callers use POST.

@@ -116,7 +116,11 @@ export default function RequestDetailPage() {
     setBusyDecision(true);
     setError("");
     try {
-      const reason = url.endsWith("/decline") ? t("declineReason") : "";
+      const reason = url.endsWith("/decline")
+        ? t("declineReason")
+        : url.endsWith("/close")
+          ? t("closeReason")
+          : "";
       const response = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json" },

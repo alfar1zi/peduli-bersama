@@ -5,7 +5,7 @@ import { AuthError, requireUser } from "@/lib/auth/guards";
 import { evaluateClaim, isUniqueViolation } from "@/lib/domain/claimRules";
 import { notifyCoordinators } from "@/lib/domain/notifications";
 import { getDb } from "@/lib/db";
-import { claims, events, needers, requests } from "@/lib/db/schema";
+import { claims, events, needers, notifications, requests } from "@/lib/db/schema";
 
 const CLAIM_HOURS = 24;
 
@@ -66,6 +66,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
           actorUserId: context.user.id,
         });
         await notifyCoordinators(tx, row.communityId, "SOMEONE_HELPING", { requestId: id });
+        // Caregiver-submitted requests may have no requester user id, but the
+        // coordinator notification above still covers those cases.
+        if (needer?.userId) {
+          await tx.insert(notifications).values({
+            userId: needer.userId,
+            communityId: row.communityId,
+            type: "CLAIM_CREATED",
+            payload: { requestId: id },
+          });
+        }
       });
     } catch (error) {
       if (isUniqueViolation(error)) {

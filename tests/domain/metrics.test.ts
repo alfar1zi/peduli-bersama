@@ -18,8 +18,10 @@ function row(overrides: Partial<RequestMetricRow> = {}): RequestMetricRow {
     state: "VERIFIED",
     submittedAt: ago(1),
     verifiedAt: ago(1),
-    closedAt: null,
     dropOffAt: null,
+    closedAt: null,
+    handoverMode: "PICKUP_POINT" as const,
+    deliveredAt: null,
     ...overrides,
   };
 }
@@ -46,14 +48,31 @@ describe("metrics", () => {
     expect(result[1].dropOffAt).toEqual(ago(3));
   });
 
-  it("computes the median handover time", () => {
+  it("computes the median handover time from SUBMITTED to first handover", () => {
+    // PRD §7: median hours from SUBMITTED to HANDED_OVER (pickup) or
+    // DELIVERED (door mode), not from VERIFIED to drop-off.
     expect(
       medianHoursToHandover([
-        row({ verifiedAt: ago(10), dropOffAt: ago(8) }),
-        row({ verifiedAt: ago(10), dropOffAt: ago(4) }),
-        row({ verifiedAt: ago(10), dropOffAt: ago(2) }),
+        row({ submittedAt: ago(12), verifiedAt: ago(10), dropOffAt: ago(8) }),
+        row({ submittedAt: ago(10), verifiedAt: ago(9), dropOffAt: ago(4) }),
+        row({ submittedAt: ago(8), verifiedAt: ago(7), dropOffAt: ago(2) }),
       ]),
     ).toBe(6);
+    expect(
+      medianHoursToHandover([
+        row({ submittedAt: ago(6), dropOffAt: ago(5) }),
+        row({
+          submittedAt: ago(9),
+          handoverMode: "DOOR_DELIVERY",
+          dropOffAt: ago(8),
+          deliveredAt: ago(3),
+        }),
+      ]),
+    ).toBe(3.5);
+    // A door-mode request is not handed over at the drop-off point.
+    expect(
+      medianHoursToHandover([row({ submittedAt: ago(8), handoverMode: "DOOR_DELIVERY", dropOffAt: ago(2) })]),
+    ).toBeNull();
     expect(medianHoursToHandover([row()])).toBeNull();
   });
 

@@ -5,7 +5,7 @@ import useSWR from "swr";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { fetcher, type MeResponse } from "@/lib/client/fetcher";
-import { isFullScreenRoute, isOnRampRoute } from "@/lib/routes";
+import { isAdminRoute, isFullScreenRoute, isOnRampRoute } from "@/lib/routes";
 
 // Every tab carries a solid and an outline of the same glyph. CSS picks the
 // pair, so the active switch is paint only. Coordinator tabs differ: their work
@@ -124,7 +124,7 @@ export function AppNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   const me = useSWR<MeResponse>("/api/me", fetcher);
-  if (isOnRampRoute(pathname) || isFullScreenRoute(pathname)) return null;
+  if (isOnRampRoute(pathname) || isFullScreenRoute(pathname) || isAdminRoute(pathname)) return null;
   // Do not paint the resident tabs for a coordinator for even one frame.
   if (!me.data) return null;
 

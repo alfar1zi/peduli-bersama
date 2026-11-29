@@ -30,14 +30,25 @@ export async function GET(request: Request) {
       .where(eq(requests.communityId, communityId));
     const eventRows = await db.select().from(events).where(eq(events.communityId, communityId));
 
+    // The first REQUEST_DELIVERED event for a door-mode request is its
+    // handover moment; pickup mode uses the claim's first droppedOffAt.
+    const deliveredAt = new Map<string, Date>();
+    for (const event of eventRows) {
+      if (event.type === "REQUEST_DELIVERED" && !deliveredAt.has(event.entityId)) {
+        deliveredAt.set(event.entityId, event.at);
+      }
+    }
+
     const requestMetrics = attachDropOffTimes(
       requestRows.map((row) => ({
         id: row.id,
         state: row.state,
+        dropOffAt: null,
         submittedAt: row.submittedAt,
         verifiedAt: row.verifiedAt,
         closedAt: row.closedAt,
-        dropOffAt: null,
+        handoverMode: row.handoverMode,
+        deliveredAt: deliveredAt.get(row.id) ?? null,
       })),
       claimRows.map((claim) => ({
         requestId: claim.requestId,

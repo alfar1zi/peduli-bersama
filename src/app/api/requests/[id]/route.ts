@@ -75,7 +75,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       canVerify: isCoordinator && row.state === "SUBMITTED",
       canAskInfo: isCoordinator && row.state === "SUBMITTED",
       canAnswer: isRequester && row.state === "NEEDS_INFO",
-      canCancel: isRequester || isCoordinator,
+      canCancel: (isRequester || isCoordinator) && ["SUBMITTED", "NEEDS_INFO", "VERIFIED", "CLAIMED"].includes(row.state),
       canClose: isCoordinator && ["HANDED_OVER", "DELIVERED"].includes(row.state),
       canConfirm: (isRequester || isCoordinator) && ["HANDED_OVER", "DELIVERED"].includes(row.state),
       saved,

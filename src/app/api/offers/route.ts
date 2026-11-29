@@ -19,7 +19,7 @@ const fields = z.object({
   communityId: z.uuid(),
   summary: z.string().min(1).max(200),
   quantityText: z.string().min(1).max(80),
-  availableUntil: z.iso.datetime(),
+  availableUntil: z.iso.datetime().refine((value) => new Date(value).getTime() > Date.now(), "EXPIRED"),
   dropOffNote: z.string().max(200).optional(),
 });
 

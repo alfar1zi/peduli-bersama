@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
@@ -47,7 +48,13 @@ export default function MyRequestsPage() {
   const t = useTranslations("pages.myRequests");
   const c = useTranslations("common");
   const labels = useNeedCardLabels();
-  const [tab, setTab] = useState<TabKey>("aktif");
+  const router = useRouter();
+  const params = useSearchParams();
+  const tabFromUrl = params.get("tab");
+  const [tab, setTab] = useState<TabKey>(
+    tabFromUrl === "selesai" || tabFromUrl === "dibatalkan" ? tabFromUrl : "aktif",
+  );
+  const submitted = params.get("submitted") === "1";
   const [page, setPage] = useState(1);
   const listRef = useRef<HTMLUListElement>(null);
   const nextFocusIndex = useRef<number | null>(null);
@@ -67,6 +74,13 @@ export default function MyRequestsPage() {
   // The tabs still count every row; only the rendered list is capped.
   const shown = visible.slice(0, page * PAGE_SIZE);
   const hasMore = shown.length < visible.length;
+
+  function selectTab(key: TabKey) {
+    setTab(key);
+    setPage(1);
+    nextFocusIndex.current = null;
+    router.replace(`/permintaan-saya?tab=${key}`, { scroll: false });
+  }
 
   function loadMore() {
     if (!hasMore) return;
@@ -131,7 +145,7 @@ export default function MyRequestsPage() {
             role="tab"
             aria-selected={tab === key}
             className={`myreq-tab${tab === key ? " active" : ""}`}
-            onClick={() => { setTab(key); setPage(1); nextFocusIndex.current = null; }}
+            onClick={() => selectTab(key)}
           >
             {label} ({count})
           </button>
@@ -139,6 +153,12 @@ export default function MyRequestsPage() {
       </nav>
 
       <div className="myreq-body">
+        {submitted ? (
+          <div className="myreq-error" role="status" style={{ borderLeftColor: "#146c34", background: "#eef7f0", color: "#10381d" }}>
+            <p style={{ fontWeight: 700 }}>{t("statusWaiting")}</p>
+            <p>{t("noteSUBMITTED")}</p>
+          </div>
+        ) : null}
         {mine.error ? <p role="alert" className="myreq-error">{c("failedLoad")}</p> : null}
 
         {mine.data?.items.length === 0 ? (

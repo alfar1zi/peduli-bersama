@@ -1,5 +1,7 @@
 const OPEN_STATES = ["SUBMITTED", "NEEDS_INFO", "VERIFIED", "CLAIMED", "HANDED_OVER", "DELIVERED"];
 
+export type HandoverMode = "PICKUP_POINT" | "DOOR_DELIVERY";
+
 export interface RequestMetricRow {
   id: string;
   state: string;
@@ -7,6 +9,8 @@ export interface RequestMetricRow {
   verifiedAt: Date | null;
   closedAt: Date | null;
   dropOffAt: Date | null;
+  handoverMode: HandoverMode;
+  deliveredAt: Date | null;
 }
 
 export interface ClaimMetricRow {
@@ -43,10 +47,18 @@ export function openRequestsByAge(rows: RequestMetricRow[], now = new Date()) {
   };
 }
 
+// PRD §7 / ARCHITECTURE §9: median hours from SUBMITTED to the first handover
+// moment — drop-off in pickup mode, delivery in door mode. Do not substitute
+// verification latency or an average for this definition.
 export function medianHoursToHandover(rows: RequestMetricRow[]): number | null {
   const durations = rows
-    .filter((row) => row.verifiedAt && row.dropOffAt)
-    .map((row) => (row.dropOffAt!.getTime() - row.verifiedAt!.getTime()) / 3_600_000)
+    .map((row) => {
+      const handoverAt = row.handoverMode === "DOOR_DELIVERY" ? row.deliveredAt : row.dropOffAt;
+      return handoverAt
+        ? (handoverAt.getTime() - row.submittedAt.getTime()) / 3_600_000
+        : null;
+    })
+    .filter((hours): hours is number => hours !== null && hours >= 0)
     .sort((a, b) => a - b);
   if (durations.length === 0) return null;
   const middle = Math.floor(durations.length / 2);
