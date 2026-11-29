@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR from "swr";
 import { z } from "zod";
@@ -29,6 +29,20 @@ const CATEGORY_OPTIONS = [
 
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
 const DAY_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 30] as const;
+
+// Urgency is a level, not an alarm. Every option uses the same neutral dot
+// and is distinguished by its label, as DESIGN.md requires for a person's need.
+const URGENCY_LEVELS = [
+  { value: "URGENT", labelKey: "URGENT" as const },
+  { value: "IMPORTANT", labelKey: "IMPORTANT" as const },
+  { value: "NORMAL", labelKey: "NORMAL" as const },
+] as const;
+
+const SECTIONS = [
+  { index: "01", titleId: "sectionNeedTitle", subId: "sectionNeedSub" },
+  { index: "02", titleId: "sectionFitTitle", subId: "sectionFitSub" },
+  { index: "03", titleId: "sectionNoteTitle", subId: "sectionNoteSub" },
+] as const;
 
 const schema = z.object({
   category: z.enum(["STAPLE_FOOD", "COOKED_MEAL", "BABY_OR_SPECIAL_FOOD"]),
@@ -77,7 +91,7 @@ export default function NewRequestPage() {
       householdSize: 3,
       days: 7,
       fitTags: [],
-      urgency: "URGENT",
+      urgency: "NORMAL",
       handoverMode: "PICKUP_POINT",
       privateNote: "",
       assisted: false,
@@ -91,22 +105,12 @@ export default function NewRequestPage() {
   const selectedTags = useWatch({ control, name: "fitTags" }) ?? [];
   const note = useWatch({ control, name: "privateNote" }) ?? "";
 
-  const urgencyOptions = useMemo(
-    () => [
-      { value: "URGENT", label: urgT("URGENT"), className: "urgent", icon: "/brand/ic-lightning.svg" },
-      { value: "IMPORTANT", label: t("important"), className: "important", icon: "/brand/ic-urgent_siren.svg" },
-      { value: "NORMAL", label: urgT("NORMAL"), className: "normal", icon: "/brand/ic-info.svg" },
-    ] as const,
-    [urgT, t],
-  );
-
   function toggleTag(value: string) {
     const next = selectedTags.includes(value)
       ? selectedTags.filter((tag) => tag !== value)
       : [...selectedTags, value];
     setValue("fitTags", next, { shouldValidate: true });
   }
-
   const submit = handleSubmit(async (values) => {
     setServerError("");
     if (!communityId) {
@@ -144,11 +148,23 @@ export default function NewRequestPage() {
         <header className="request-form-header">
           <h1>{t("pageTitle")}</h1>
           <p>{t("pageSubtitle")}</p>
+          <p className="form-privacy-note">
+            <span className="form-privacy-icon" aria-hidden="true" />
+            {t("privacyLine")}
+          </p>
         </header>
 
         <form onSubmit={submit} noValidate>
-          <section className="form-section-card">
-            <p className="form-section-label">{l("category")}<span className="req">*</span></p>
+          <section className="form-section-card" aria-labelledby="section-need">
+            <div className="form-section-head">
+              <span className="form-section-index" aria-hidden="true">{SECTIONS[0].index}</span>
+              <div>
+                <h2 id="section-need" className="form-section-title">{t(SECTIONS[0].titleId)}</h2>
+                <p className="form-section-sub">{t(SECTIONS[0].subId)}</p>
+              </div>
+            </div>
+
+            <p className="form-field-label">{l("category")}<span className="req">*</span></p>
             <div className="form-category-grid">
               {CATEGORY_OPTIONS.map((option) => {
                 const active = category === option.value;
@@ -169,66 +185,53 @@ export default function NewRequestPage() {
                 );
               })}
             </div>
-          </section>
 
-          <section className="form-section-card form-split-card">
-            <div className="form-split-col">
-              <label htmlFor="householdSize" className="form-split-label">
-                <span className="form-label-icon" aria-hidden="true" />
-                {l("householdSize")}<span className="req">*</span>
-              </label>
-              <div className="form-select-box">
-                <select id="householdSize" {...register("householdSize", { valueAsNumber: true })}>
-                  {PEOPLE_OPTIONS.map((n) => <option key={n} value={n}>{t("peopleOption", { count: n })}</option>)}
-                </select>
-                <span className="form-chevron" aria-hidden="true" />
+            <div className="form-split-card">
+              <div className="form-split-col">
+                <label htmlFor="householdSize" className="form-field-label">
+                  <span className="form-label-icon" aria-hidden="true" />
+                  {l("householdSize")}<span className="req">*</span>
+                </label>
+                <div className="form-select-box">
+                  <select id="householdSize" {...register("householdSize", { valueAsNumber: true })}>
+                    {PEOPLE_OPTIONS.map((n) => <option key={n} value={n}>{t("peopleOption", { count: n })}</option>)}
+                  </select>
+                  <span className="form-chevron" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="form-split-col">
+                <label htmlFor="days" className="form-field-label">
+                  <span className="form-label-icon form-label-icon-calendar" aria-hidden="true" />
+                  {l("days")}<span className="req">*</span>
+                </label>
+                <div className="form-select-box">
+                  <select id="days" {...register("days", { valueAsNumber: true })}>
+                    {DAY_OPTIONS.map((n) => <option key={n} value={n}>{t("dayOption", { count: n })}</option>)}
+                  </select>
+                  <span className="form-chevron" aria-hidden="true" />
+                </div>
               </div>
             </div>
-            <div className="form-split-col">
-              <label htmlFor="days" className="form-split-label">
-                <span className="form-label-icon form-label-icon-calendar" aria-hidden="true" />
-                {l("days")}<span className="req">*</span>
-              </label>
-              <div className="form-select-box">
-                <select id="days" {...register("days", { valueAsNumber: true })}>
-                  {DAY_OPTIONS.map((n) => <option key={n} value={n}>{t("dayOption", { count: n })}</option>)}
-                </select>
-                <span className="form-chevron" aria-hidden="true" />
-              </div>
-            </div>
-          </section>
 
-          <section className="form-section-card">
-            <p className="form-section-label">
-              <span className="form-label-icon form-label-icon-siren" aria-hidden="true" />
+            <p className="form-field-label form-field-label-spaced">
               {l("urgency")}<span className="req">*</span>
             </p>
-            <div className="form-urgency-grid">
-              {urgencyOptions.map((option) => (
+            <div className="form-segment" role="group" aria-label={l("urgency")}>
+              {URGENCY_LEVELS.map((option) => (
                 <button
                   key={option.value}
                   type="button"
-                  className={`form-urgency-pill ${option.className}${urgency === option.value ? " active" : ""}`}
+                  className={`form-segment-option${urgency === option.value ? " active" : ""}`}
                   aria-pressed={urgency === option.value}
                   onClick={() => setValue("urgency", option.value, { shouldValidate: true })}
                 >
-                  <span className="form-urgency-content">
-                    <Image src={option.icon} alt="" aria-hidden="true" width={14} height={14} className="form-urgency-icon" />
-                    <span>{option.label}</span>
-                    {urgency === option.value ? (
-                      <span className="form-pill-check" aria-hidden="true">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                      </span>
-                    ) : null}
-                  </span>
+                  <span className="form-segment-dot" aria-hidden="true" />
+                  {urgT(option.labelKey)}
                 </button>
               ))}
             </div>
-          </section>
 
-          <section className="form-section-card">
-            <p className="form-section-label">
-              <span className="form-label-icon form-label-icon-pin" aria-hidden="true" />
+            <p className="form-field-label form-field-label-spaced">
               {l("handover")}<span className="req">*</span>
             </p>
             <div className="form-method-grid">
@@ -259,11 +262,14 @@ export default function NewRequestPage() {
             </div>
           </section>
 
-          <section className="form-section-card">
-            <p className="form-section-label">
-              <span className="form-label-icon form-label-icon-tag" aria-hidden="true" />
-              {l("fitTags")} <span className="opt">{t("optional")}</span>
-            </p>
+          <section className="form-section-card" aria-labelledby="section-fit">
+            <div className="form-section-head">
+              <span className="form-section-index" aria-hidden="true">{SECTIONS[1].index}</span>
+              <div>
+                <h2 id="section-fit" className="form-section-title">{t(SECTIONS[1].titleId)}</h2>
+                <p className="form-section-sub">{t(SECTIONS[1].subId)}</p>
+              </div>
+            </div>
             <div className="form-chip-wrap">
               {FIT_TAGS.map((tag) => {
                 const active = selectedTags.includes(tag.value);
@@ -286,20 +292,30 @@ export default function NewRequestPage() {
             </div>
           </section>
 
-          <section className="form-section-card">
-            <label htmlFor="privateNote" className="form-section-label">
-              <span className="form-label-icon form-label-icon-doc" aria-hidden="true" />
+          <section className="form-section-card" aria-labelledby="section-note">
+            <div className="form-section-head">
+              <span className="form-section-index" aria-hidden="true">{SECTIONS[2].index}</span>
+              <div>
+                <h2 id="section-note" className="form-section-title">{t(SECTIONS[2].titleId)}</h2>
+                <p className="form-section-sub">{t(SECTIONS[2].subId)}</p>
+              </div>
+            </div>
+            <label htmlFor="privateNote" className="form-field-label">
               {t("privateTitle")}<span className="req">*</span>
             </label>
             <textarea
               id="privateNote"
-              className="form-textarea"
+              className={`form-textarea${errors.privateNote ? " invalid" : ""}`}
               maxLength={500}
               placeholder={t("privatePlaceholder")}
+              aria-invalid={errors.privateNote ? true : undefined}
+              aria-describedby="privateNote-help"
               {...register("privateNote")}
             />
+            <p id="privateNote-help" className={`form-field-hint${errors.privateNote ? " error" : ""}`} role={errors.privateNote ? "alert" : undefined}>
+              {errors.privateNote ? t("noteRequired") : t("noteHint")}
+            </p>
             <p className="form-char-count">{note.length}/500</p>
-            {errors.privateNote ? <Notice>{t("noteRequired")}</Notice> : null}
           </section>
 
           <label className="form-consent">

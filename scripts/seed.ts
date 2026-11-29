@@ -73,15 +73,36 @@ async function cleanLegacyOfferLabels() {
   await db
     .update(schema.offers)
     .set({ summary: "Paket sembako" })
-    .where(ilike(schema.offers.summary, "%uji foto%"));
+    .where(or(
+      ilike(schema.offers.summary, "%uji foto%"),
+      ilike(schema.offers.summary, "%test%"),
+      ilike(schema.offers.summary, "%audit%"),
+      ilike(schema.offers.summary, "%click%"),
+    ));
   await db
     .update(schema.requests)
     .set({ privateNote: "Kebutuhan keluarga, mohon ditinjau." })
-    .where(or(ilike(schema.requests.privateNote, "%uji%"), ilike(schema.requests.privateNote, "%simulasi%")));
+    .where(or(
+      ilike(schema.requests.privateNote, "%uji%"),
+      ilike(schema.requests.privateNote, "%simulasi%"),
+      ilike(schema.requests.privateNote, "%test%"),
+      ilike(schema.requests.privateNote, "%audit%"),
+      ilike(schema.requests.privateNote, "%cek alur%"),
+      ilike(schema.requests.privateNote, "%rotan%"),
+    ));
   await db
     .update(schema.tips)
     .set({ body: "Gotong royong berjalan lancar." })
-    .where(or(ilike(schema.tips.body, "%uji%"), ilike(schema.tips.body, "%simulasi%")));
+    .where(or(
+      ilike(schema.tips.body, "%uji%"),
+      ilike(schema.tips.body, "%simulasi%"),
+      ilike(schema.tips.body, "%test%"),
+      ilike(schema.tips.body, "%audit%"),
+    ));
+  await db
+    .update(schema.needers)
+    .set({ privateLabel: "Warga" })
+    .where(eq(schema.needers.privateLabel, "Diri sendiri"));
 }
 
 /**

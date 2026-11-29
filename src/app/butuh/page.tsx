@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
-import { ActionButton } from "@/components/action-button";
+
 import { ActionLink } from "@/components/action";
 import { useNeedCardLabels } from "@/lib/client/labels";
 import { fetcher, type MeResponse, type MemberNeedCard } from "@/lib/client/fetcher";
@@ -53,6 +53,7 @@ const CATEGORY_CHIPS: { value: Category | "all"; icon?: string }[] = [
  */
 export default function NeedsPage() {
   const t = useTranslations("pages.needs");
+
   const labels = useNeedCardLabels();
   const a = useTranslations("actions");
   const fit = useTranslations("fitTags");
@@ -64,7 +65,24 @@ export default function NeedsPage() {
   const [method, setMethod] = useState<Method | "all">("all");
   const [urgency, setUrgency] = useState<Urgency | "all">("all");
   const [sort, setSort] = useState<SortMode>("newest");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetCloseRef = useRef<HTMLButtonElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
 
+  const activeFilters = (method !== "all" ? 1 : 0) + (urgency !== "all" ? 1 : 0);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    sheetCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSheetOpen(false);
+        filterButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
   const me = useSWR<MeResponse>("/api/me", fetcher);
   const communityId = me.data?.communities.find((item) => item.status === "ACTIVE")?.id;
   const feed = useSWR<{ cards: MemberNeedCard[] }>(
@@ -136,47 +154,126 @@ export default function NeedsPage() {
           ))}
         </div>
 
-        <div className="filter-row">
-          <label className="filter-select">
-            <span className="filter-icon filter-icon-pin" />
-            <select
-              aria-label={t("allMethods")}
-              value={method}
-              onChange={(event) => setMethod(event.target.value as Method | "all")}
-            >
-              <option value="all">{t("allMethods")}</option>
-              <option value="PICKUP_POINT">{handoverT("PICKUP_POINT")}</option>
-              <option value="DOOR_DELIVERY">{handoverT("DOOR_DELIVERY")}</option>
-            </select>
-            <svg aria-hidden="true" className="filter-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-          </label>
-
-          <label className="filter-select">
-            <span className="filter-icon filter-icon-tag" />
-            <select
-              aria-label={t("allUrgency")}
-              value={urgency}
-              onChange={(event) => setUrgency(event.target.value as Urgency | "all")}
-            >
-              <option value="all">{t("allUrgency")}</option>
-              <option value="URGENT">{urgencyT("URGENT")}</option>
-              <option value="IMPORTANT">{urgencyT("IMPORTANT")}</option>
-              <option value="NORMAL">{urgencyT("NORMAL")}</option>
-            </select>
-            <svg aria-hidden="true" className="filter-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-          </label>
+        <div className="filter-bar">
+          <button
+            type="button"
+            ref={filterButtonRef}
+            className={`filter-trigger${activeFilters > 0 ? " active" : ""}`}
+            aria-haspopup="dialog"
+            aria-expanded={sheetOpen}
+            onClick={() => setSheetOpen(true)}
+          >
+            <svg className="filter-trigger-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z" />
+            </svg>
+            {t("filter")}
+            {activeFilters > 0 ? <span className="filter-count">{activeFilters}</span> : null}
+          </button>
+          <span className="result-count">{t("count", { count: visible.length })}</span>
         </div>
 
-        <div className="result-bar">
-          <span>{t("count", { count: visible.length })}</span>
-          <label className="sort-control">
-            {t("sortLabel")}{" "}
-            <select value={sort} onChange={(event) => setSort(event.target.value as SortMode)} aria-label={t("sortLabel")}>
-              <option value="newest">{t("sortNewest")}</option>
-              <option value="urgency">{t("sortUrgency")}</option>
-            </select>
-          </label>
-        </div>
+        {sheetOpen ? (
+          <div className="filter-sheet-backdrop" onClick={() => setSheetOpen(false)}>
+            <div
+              className="filter-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="filter-sheet-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="filter-sheet-head">
+                <div>
+                  <h2 id="filter-sheet-title">{t("filterTitle")}</h2>
+                  <p>{t("filterSubtitle")}</p>
+                </div>
+                <button
+                  type="button"
+                  ref={sheetCloseRef}
+                  className="offer-modal-close"
+                  aria-label={t("filterClose")}
+                  onClick={() => {
+                    setSheetOpen(false);
+                    filterButtonRef.current?.focus();
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+
+              <fieldset className="filter-group">
+                <legend>{t("allMethods")}</legend>
+                {([
+                  ["all", t("allMethods")],
+                  ["PICKUP_POINT", handoverT("PICKUP_POINT")],
+                  ["DOOR_DELIVERY", handoverT("DOOR_DELIVERY")],
+                ] as const).map(([value, label]) => (
+                  <label key={value} className={`filter-option${method === value ? " active" : ""}`}>
+                    <input type="radio" name="filter-method" value={value} checked={method === value} onChange={() => setMethod(value as Method | "all")} />
+                    <span className="filter-option-dot" aria-hidden="true" />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset className="filter-group">
+                <legend>{t("allUrgency")}</legend>
+                {([
+                  ["all", t("allUrgency")],
+                  ["URGENT", urgencyT("URGENT")],
+                  ["IMPORTANT", urgencyT("IMPORTANT")],
+                  ["NORMAL", urgencyT("NORMAL")],
+                ] as const).map(([value, label]) => (
+                  <label key={value} className={`filter-option${urgency === value ? " active" : ""}`}>
+                    <input type="radio" name="filter-urgency" value={value} checked={urgency === value} onChange={() => setUrgency(value as Urgency | "all")} />
+                    <span className="filter-option-dot" aria-hidden="true" />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset className="filter-group">
+                <legend>{t("sortLabel")}</legend>
+                {([
+                  ["newest", t("sortNewest")],
+                  ["urgency", t("sortUrgency")],
+                ] as const).map(([value, label]) => (
+                  <label key={value} className={`filter-option${sort === value ? " active" : ""}`}>
+                    <input type="radio" name="filter-sort" value={value} checked={sort === value} onChange={() => setSort(value as SortMode)} />
+                    <span className="filter-option-dot" aria-hidden="true" />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+
+              <div className="filter-sheet-actions">
+                <button
+                  type="button"
+                  className="filter-reset"
+                  onClick={() => {
+                    setMethod("all");
+                    setUrgency("all");
+                    setSort("newest");
+                  }}
+                >
+                  {t("filterReset")}
+                </button>
+                <button
+                  type="button"
+                  className="filter-apply"
+                  onClick={() => {
+                    setSheetOpen(false);
+                    filterButtonRef.current?.focus();
+                  }}
+                >
+                  {t("filterApply", { count: visible.length })}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {feed.error ? (
           <p role="alert" className="needs-error">{t("failed")}</p>
@@ -265,16 +362,14 @@ export default function NeedsPage() {
 
 
                 {card.state === "VERIFIED" ? (
-                  <ActionButton
-                    url={`/api/needs/${card.id}/claim`}
-                    label={a("claim")}
-                    tone="quiet"
-                    icon="/brand/ic-handshake.svg"
-                    onDone={() => feed.mutate()}
-                  />
+                  <Link href={`/permintaan/${card.id}`} className="request-detail-cta">
+                    <span className="request-detail-cta-icon" aria-hidden="true" />
+                    {a("viewDetail")}
+                  </Link>
                 ) : (
                   <p className="request-state">{labels.stateText(card.state)}</p>
                 )}
+
               </li>
             );
           })}

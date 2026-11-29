@@ -254,35 +254,83 @@ export default function OffersPage() {
 
       {modalOpen ? (
         <div className="offer-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="offer-modal" role="dialog" aria-modal="true" aria-label={t("formTitle")} onClick={(event) => event.stopPropagation()}>
+          <div
+            className="offer-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="offer-form-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="offer-modal-head">
-              <h2>{t("formTitle")}</h2>
-              <button type="button" className="offer-modal-close" aria-label={t("close")} onClick={() => setModalOpen(false)}>×</button>
+              <div>
+                <h2 id="offer-form-title">{t("formTitle")}</h2>
+                <p className="offer-modal-subtitle">{t("formSubtitle")}</p>
+              </div>
+              <button type="button" className="offer-modal-close" aria-label={t("close")} onClick={() => setModalOpen(false)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
             </div>
             <form onSubmit={submit} className="offer-modal-form" noValidate>
-              <TextField id="summary" label={l("summary")} error={errors.summary?.message ? t("failed") : undefined} {...register("summary")} />
-              <TextField id="quantityText" label={l("quantity")} {...register("quantityText")} />
-              <TextField id="availableUntil" label={l("availableUntil")} type="datetime-local" {...register("availableUntil")} />
-              <TextField id="dropOffNote" label={l("dropOffNote")} {...register("dropOffNote")} />
-              <label className="offer-photo-field">
-                <span>{t("photoLabel")}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0] ?? null;
-                    setPhoto(file);
-                    setPhotoPreview(file ? URL.createObjectURL(file) : "");
-                  }}
+              <section className="offer-modal-section" aria-labelledby="offer-section-item">
+                <h3 id="offer-section-item" className="offer-modal-section-title">{t("formItemTitle")}</h3>
+                <TextField
+                  id="summary"
+                  label={l("summary")}
+                  placeholder={t("formSummaryPlaceholder")}
+                  error={errors.summary ? t("formSummaryError") : undefined}
+                  {...register("summary")}
                 />
-                {photoPreview ? (
-                  // A blob URL has no server to optimise; the file is already local.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photoPreview} alt={t("photoPreviewAlt")} />
-                ) : null}
-              </label>
+                <TextField
+                  id="quantityText"
+                  label={l("quantity")}
+                  placeholder={t("formQuantityPlaceholder")}
+                  error={errors.quantityText ? t("formQuantityError") : undefined}
+                  {...register("quantityText")}
+                />
+              </section>
+
+              <section className="offer-modal-section" aria-labelledby="offer-section-handover">
+                <h3 id="offer-section-handover" className="offer-modal-section-title">{t("formHandoverTitle")}</h3>
+                <TextField
+                  id="availableUntil"
+                  label={l("availableUntil")}
+                  type="datetime-local"
+                  error={errors.availableUntil ? t("formUntilError") : undefined}
+                  {...register("availableUntil")}
+                />
+                <TextField
+                  id="dropOffNote"
+                  label={t("formNote")}
+                  placeholder={t("formNotePlaceholder")}
+                  {...register("dropOffNote")}
+                />
+                <label className="offer-photo-field" htmlFor="offer-photo">
+                  <span>{t("photoLabel")}</span>
+                  <input
+                    id="offer-photo"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      setPhoto(file);
+                      setPhotoPreview(file ? URL.createObjectURL(file) : "");
+                    }}
+                  />
+                  <span className="offer-photo-pick">{photo?.name ?? t("photoPick")}</span>
+                  {photoPreview ? (
+                    // A blob URL has no server to optimise; the file is already local.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photoPreview} alt={t("photoPreviewAlt")} />
+                  ) : null}
+                </label>
+              </section>
+
               {error ? <Notice>{error}</Notice> : null}
               <button type="submit" className="offer-modal-submit" disabled={isSubmitting}>
+                <span className="form-submit-icon" aria-hidden="true" />
                 {isSubmitting ? t("saving") : t("save")}
               </button>
             </form>

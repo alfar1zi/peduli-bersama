@@ -47,8 +47,27 @@ const CATEGORY_ICONS: Record<string, string> = {
   STAPLE_FOOD: "/brand/cat-sembako.png",
   COOKED_MEAL: "/brand/cat-masakan.png",
   BABY_OR_SPECIAL_FOOD: "/brand/cat-bayi.png",
+
 };
 
+const GLYPHS = {
+  back: <path d="M15 18l-6-6 6-6" />,
+  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /></>,
+  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+  pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+  siren: <><path d="M7 18h10M5 18a7 7 0 0 1 14 0M12 4v2" /></>,
+  tag: <><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
+  check: <path d="m5 12 4 4L19 6" />,
+};
+
+function Glyph({ name, className }: { name: keyof typeof GLYPHS; className?: string }) {
+  return (
+    <svg className={className ?? "detail-glyph"} width="18" height="18" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {GLYPHS[name]}
+    </svg>
+  );
+}
 /**
  * One request, in detail.
  *
@@ -246,16 +265,87 @@ export default function RequestDetailPage() {
 
   if (!("detail" in data.data)) {
     const card = data.data.card;
+    const heroIcon = CATEGORY_ICONS[card.category] ?? CATEGORY_ICONS.STAPLE_FOOD;
     return (
-      <main className="mx-auto w-full max-w-lg px-5 pb-8 pt-4">
-        <h1 className="font-serif text-[28px] leading-[1.05] text-ink-900">{t("communityTitle")}</h1>
-        <div className="rule mt-3" />
-        <p className="mt-5 text-[17px] font-semibold text-ink-900">{categoryLabel(card.category)}</p>
-        <p className="meta mt-1">
-          {t("peopleDays", { people: card.householdSize, days: card.days, age: labels.ageText(card) })}
-        </p>
-        <p className="mt-3 text-[14px] text-ink-700">{handoverT(card.handoverMode)}</p>
-        {card.fitTags.length > 0 ? <p className="meta mt-1">{card.fitTags.map(fitLabel).join(" / ")}</p> : null}
+      <main className="detail-page">
+        <div className="detail-sheet">
+          <header className="detail-topbar">
+            <button type="button" className="detail-back" onClick={() => router.push("/butuh")} aria-label={c("back")}>
+              <Glyph name="back" />
+            </button>
+            <h1 className="detail-topbar-title">{t("memberTitle")}</h1>
+          </header>
+
+          <div className="sheet-scroll">
+            <p className="detail-eyebrow">{t("memberEyebrow")}</p>
+            <p className="detail-intro">{t("memberWhy")}</p>
+
+            <section className="detail-surface-card">
+              <div className="category-hero-box">
+                <div className="category-hero-icon">
+                  <Image src={heroIcon} alt="" width={68} height={68} />
+                </div>
+                <div className="category-hero-copy">
+                  <span className="verified-badge">
+                    <Glyph name="check" className="detail-glyph verified-glyph" />
+                    {t("verified")}
+                  </span>
+                  <h2 className="category-hero-title">{categoryLabel(card.category)}</h2>
+                  <p className="category-hero-desc">{CATEGORY_DESC[card.category] ?? catT(card.category as "STAPLE_FOOD")}</p>
+                </div>
+              </div>
+
+              <div className="meta-grid-2x2">
+                <div className="meta-cell">
+                  <span className="meta-label"><Glyph name="users" className="detail-glyph" />{t("metaPeople")}</span>
+                  <strong className="meta-value">{t("people", { count: card.householdSize })}</strong>
+                </div>
+                <div className="meta-cell">
+                  <span className="meta-label"><Glyph name="calendar" className="detail-glyph" />{t("metaDays")}</span>
+                  <strong className="meta-value">{t("days", { count: card.days })}</strong>
+                </div>
+                <div className="meta-cell">
+                  <span className="meta-label"><Glyph name="siren" className="detail-glyph" />{t("metaUrgency")}</span>
+                  <strong className="meta-value">{urgencyT(card.urgency)}</strong>
+                </div>
+                <div className="meta-cell">
+                  <span className="meta-label"><Glyph name="pin" className="detail-glyph" />{t("metaHandover")}</span>
+                  <strong className="meta-value">{handoverT(card.handoverMode)}</strong>
+                </div>
+              </div>
+
+              {card.fitTags.length > 0 ? (
+                <div className="special-needs-section">
+                  <p className="section-label"><Glyph name="tag" className="detail-glyph" />{t("fitTags")}</p>
+                  <div className="special-tags">
+                    {card.fitTags.map((tag) => <span key={tag} className="special-tag">{fitLabel(tag)}</span>)}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="detail-note-box">
+                <strong>{t("whyMatters")}</strong>
+                <p>{t("whyMattersText")}</p>
+              </div>
+              <div className="detail-note-box">
+                <strong>{t("handoverTitle")}</strong>
+                <p>{t("handoverText")}</p>
+              </div>
+              <p className="detail-age-note">{labels.ageText(card)}</p>
+            </section>
+
+            <div className="detail-actions">
+              <p className="claim-lead">{t("claimLead")}</p>
+              <ActionButton
+                url={`/api/needs/${card.id}/claim`}
+                label={a("claim")}
+                icon="/brand/ic-handshake.svg"
+                onDone={() => void revalidateRelated()}
+              />
+              <p className="claim-note">{t("claimNote")}</p>
+            </div>
+          </div>
+        </div>
       </main>
     );
   }
@@ -289,7 +379,12 @@ export default function RequestDetailPage() {
           onPointerCancel={onPointerUp}
         >
           <span className="sheet-handle" aria-hidden="true" />
-          <h1 className="sheet-title">{t("sheetTitle")}</h1>
+          <div className="sheet-title-row">
+            <button type="button" className="detail-back" onClick={() => router.push("/butuh")} aria-label={c("back")}>
+              <Glyph name="back" />
+            </button>
+            <h1 className="sheet-title">{t("sheetTitle")}</h1>
+          </div>
           <p className="sheet-subtitle">{t("sheetSubtitle")}</p>
         </div>
 

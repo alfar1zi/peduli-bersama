@@ -123,8 +123,17 @@ test("requester, coordinator, and helper complete a request", async ({ page }) =
       response.url().endsWith("/claim") &&
       response.ok(),
   );
-  await need.getByRole("button", { name: "Saya bisa bantu" }).click();
-  await claimed;
+  // Claiming now happens from the detail decision screen, not the feed.
+  await need.getByRole("link", { name: /Lihat detail/i }).click();
+  await expect(page).toHaveURL(new RegExp(`/permintaan/${created.id}`));
+  const claimed2 = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/claim") &&
+      response.ok(),
+  );
+  await page.getByRole("button", { name: /Saya bisa bantu/i }).click();
+  await claimed2;
   await page.goto("/bantuan-saya");
   // The list is newest first and a re-run of this spec leaves earlier claims
   // behind, so the claim just made is the first matching row.
