@@ -1,161 +1,114 @@
 # PeduliBersama
 
-Bantuan untuk tetangga yang butuh, tanpa bikin nama dan alamatnya jadi bahan obrolan.
+Help for neighbours who need it, without making their name or address public talk.
 
-Seorang warga bisa mengajukan kebutuhan makanan, atau melaporkan tetangga yang mungkin butuh bantuan. Koordinator memeriksa secara privat. Warga lain hanya melihat kartu kebutuhan yang samar: tidak ada nama, nomor telepon, nomor unit, atau catatan pribadi. Begitu kebutuhan disetujui, satu tetangga bisa mengambilnya. Barang diserahkan di titik netral, atau diantar ke pintu kalau pemohon tidak bisa keluar.
+A resident asks for food. They may also report a neighbour who needs help.
 
-Tidak ada pembayaran. Tidak ada catatan utang. Tidak ada skor.
+A coordinator checks the request in private. Other residents see a plain need card. The card has no name, phone number, unit, or personal note.
 
----
+After approval, one neighbour can take the request. The handover happens at a neutral point. It can also happen at the door if the person cannot go out.
 
-## Gambaran alur
+There is no payment, no debt note, and no score.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Warga atau tetangga] -->|ajukan atau lapor| B[Koordinator]
-    B -->|periksa privat| C{Setuju?}
-    C -->|ya| D[Kartu kebutuhan<br/>tanpa identitas]
-    C -->|tidak| E[Ditolak, tidak tayang]
-    D --> F[Tetangga ambil]
-    F --> G[Diserahkan]
-    G --> H[Pemohon konfirmasi]
-    H --> I[Selesai]
+    A[Resident or neighbour] -->|asks or reports| B[Coordinator]
+    B -->|checks in private| C{Approve?}
+    C -->|yes| D[Need card with no identity]
+    C -->|no| E[Rejected, not shown]
+    D --> F[Neighbour claims]
+    F --> G[Handed over]
+    G --> H[Requester confirms]
+    H --> I[Done]
 ```
 
-Kenapa alurnya begini: identitas pemohon hanya perlu diketahui koordinator. Tetangga yang membantu cukup tahu **apa** yang dibutuhkan dan **di mana** penyerahan, bukan siapa orangnya.
+The coordinator is the only person who needs to know who asked. A helper only needs to know what is needed and where to hand it over.
 
 ```mermaid
 flowchart TB
-    subgraph Privat, hanya koordinator
-        N[Nama pemohon]
-        P[Nomor telepon]
-        U[Unit atau alamat]
-        C[Catatan pribadi]
+    subgraph Private, coordinator only
+        N[Requester name]
+        P[Phone number]
+        U[Unit or address]
+        C[Personal note]
     end
-    subgraph Tayang untuk warga
-        K[Kategori kebutuhan]
-        J[Jumlah orang dan hari]
-        T[Titik serah]
-        S[Status singkat]
+    subgraph Shown to residents
+        K[Need category]
+        J[People and days]
+        T[Handover point]
+        S[Short status]
     end
-    N -.tidak pernah masuk.-> K
-    P -.tidak pernah masuk.-> J
-    U -.tidak pernah masuk.-> T
-    C -.tidak pernah masuk.-> S
+    N -.never enters.-> K
+    P -.never enters.-> J
+    U -.never enters.-> T
+    C -.never enters.-> S
 ```
 
-Diagram kedua itu bukan hiasan. Itu kontrak privasi yang diuji otomatis lewat tes kebocoran DTO. Kalau suatu hari ada field identitas lolos ke kartu warga, tesnya gagal.
+An automated test checks this boundary. If an identity field reaches a resident card, the test fails.
 
----
+## What works now
 
-## Yang sudah jalan
-
-| Fitur | Singkatnya |
+| Feature | What it does |
 | --- | --- |
-| Masuk dengan nomor | Nomor diubah jadi hash. Kode demo `000000`; pengiriman OTP asli masuk daftar pengembangan berikutnya. |
-| Ajuan kebutuhan | Form dengan pilihan kategori, urgensi yang tenang, dan catatan untuk koordinator. |
-| Antrean koordinator | Periksa, minta info, setujui, atau tolak. Identitas hanya ada di sini. |
-| Kartu kebutuhan | Daftar berfilter dengan tombol "muat lebih banyak" dan kategori yang jelas. |
-| Klaim oleh tetangga | Dari kartu, masuk ke detail dulu, baru memutuskan "Saya bisa bantu". Satu klaim aktif per kebutuhan. |
-| Penyerahan dan penerimaan | Titik serah atau antar ke pintu, lalu pemohon mengonfirmasi. |
-| Penawaran bantuan | Warga menawarkan barang; koordinator mencocokkan dengan kebutuhan yang paling relevan. |
-| Notifikasi | Dikelompokkan per kebutuhan, dengan jumlah yang belum dibaca benar-benar dihitung dari seluruh data. |
-| Metrik | Angka dihitung dari data nyata, tidak ada persentase rekaan. |
-| Dua bahasa | Bahasa Indonesia dan English. |
-| Aksesibilitas | Teks bisa diperbesar, kontras tinggi, gerakan bisa dimatikan, label dan fokus keyboard dirapiin. |
-| Konsol otoritas | Di luar aplikasi seluler, di `/otoritas`, dengan akun tersendiri untuk memverifikasi koordinator. |
+| Phone sign-in | The number is stored as a hash. The demo code is `000000`. Real code delivery is planned. |
+| Need request | A form with categories, a calm urgency choice, and a note for the coordinator. |
+| Coordinator queue | Review, ask for details, approve, or reject. Identity stays here. |
+| Need cards | A filtered list with a load-more button and clear categories. |
+| Claim | Open the detail first. Then choose "I can help". One active claim per need. |
+| Handover and receipt | Neutral point or door delivery, then the requester confirms. |
+| Offer | A resident offers an item. The coordinator matches it to a need. |
+| Notifications | Grouped by need, with an unread count. |
+| Metrics | Numbers from real data, with no invented percentages. |
+| Two languages | Indonesian and English. |
+| Accessibility | Text scaling, high contrast, reduced motion, clear labels, keyboard focus. |
+| Authority console | A separate sign-in at `/otoritas` verifies coordinator applications. |
 
-Yang masih direncanakan: pengiriman OTP sungguhan, PWA penuh, ekspor metrik, dan kategori bantuan di luar makanan.
+Planned next: real code delivery, a full PWA, metric export, and more help categories.
 
----
+## Who sees what
 
-## Siapa yang boleh melihat apa
+The server decides the role from membership. It does not trust a sign-in button.
 
-Peran tidak ditebak dari tombol yang diklik di halaman masuk. Server yang memutuskan dari keanggotaan.
-
-| Peran | Yang terlihat |
+| Role | Sees |
 | --- | --- |
-| Warga | Kartu kebutuhan tanpa identitas, pengajuannya sendiri, statusnya sendiri. |
-| Koordinator | Identitas pemohon, catatan privat, antrean verifikasi, pencocokan, dan undangan. |
-| Otoritas | Halaman `/otoritas` untuk memverifikasi pengajuan koordinator. Tidak ada di menu aplikasi seluler. |
+| Resident | Need cards without identity, their own requests, their own status. |
+| Coordinator | Requester identity, private notes, the review queue, matching, and invites. |
+| Authority | The `/otoritas` page to verify coordinator applications. Not in the mobile menu. |
 
-Konsol otoritas sengaja berdiri sendiri: tidak ada bilah tab bawah, tidak ada tautan di menu akun, dan hanya bisa dimasuki lewat akun yang disiapkan di variabel lingkungan `ADMIN_EMAIL` dan `ADMIN_PASSWORD`. Kalau keduanya kosong, akses ditolak.
+The authority console stands apart. It has no bottom tab bar. It has no account-menu link.
 
----
+Sign-in uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the environment. If either is empty, access is denied.
 
-## Bukti dari lapangan
+## Demo data
 
-Lima percakapan singkat pada November 2026, dicatat sebagai parafrasa bukan kutipan per kata: Ketua RT, warga, keluarga yang merawat lansia, koordinator, dan tetangga yang melihat kebutuhan. Catatannya ada di `docs/validation/interview-notes-2026-11.md`.
+Every person and request in the app is fictional. No real personal data is used. The demo label is quiet, just "example data", so the screen does not feel fake.
 
-Yang terdengar berulang:
+The app shows code `000000` instead of sending an SMS or WhatsApp message. Real code delivery is planned.
 
-- Orang baru sadar ada keluarga yang kesulitan saat ada yang pindah, bukan lewat formulir.
-- Sebagian menolak bantuan karena malu atau takut dibicarakan.
-- Keluarga adalah pertolongan pertama bagi lansia, tetapi tidak setiap lansia bisa memakai telepon sendiri.
-- Koordinator khawatir bantuan dobel dan data bocor, terutama alamat, telepon, dan kondisi kesehatan.
-- Tetangga yang melihat kebutuhan ragu melapor karena takut dianggap ikut campur; mereka mau lapor anonim dan diberi kabar bahwa kasusnya ditangani.
-
-Ada batas jujur dalam sampel ini: satu orang yang diundang menolak tindak lanjut. Tidak ada klaim bahwa lima percakapan ini mewakili seluruh komunitas.
-
-Angka BPS juga dipakai: pada Maret 2026, makanan menyusun 74,70% dari garis kemiskinan per orang per bulan (Rp499.886 dari Rp669.235). Itu angka resmi, bukan hasil hitungan tim.
-
----
-
-## Data demo
-
-Semua orang dan pengajuan di aplikasi adalah samaran: Bang Dimas, Kak Rina, Ibu Sari, RW 04 Mandiri, Keluarga Pak Tani. Tidak ada data pribadi asli. Label simulasi ditulis dengan bahasa yang tenang, "data contoh", bukan spanduk yang membuat seluruh layar terasa palsu.
-
-Kode OTP tidak dikirim lewat SMS atau WhatsApp. Untuk demo, kode `000000` langsung masuk. Pengiriman kode asli adalah pekerjaan berikutnya.
-
----
-
-## Menjalankan
+## Run it
 
 ```bash
 pnpm install
-cp .env.example .env.local
 pnpm db:migrate
 pnpm seed
 pnpm dev
 ```
 
-Buka `http://localhost:3000`. Untuk masuk: pilih Warga, isi nomor, lalu pakai kode `000000`.
+Set the environment values in `.env.local` before you start. Open `http://localhost:3000`. To sign in, choose Resident, enter a number, then use code `000000`.
 
-Sebelum menjalankan pengujian apa pun, jalankan:
+## Go live
 
-```bash
-bash scripts/secret-scan.sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm e2e
-```
+One app serves both the screens and the API. Vercel runs the app; Neon stores the data. There is no separate backend.
 
-Semua perintah itu dijalankan di mesin pengembang dan di CI setiap kali ada perubahan di `master`.
+- `DATABASE_URL` is the Neon connection string.
+- Local Postgres also works without code changes.
+- A daily job calls `POST /api/jobs/tick`. It uses `Authorization: Bearer $JOBS_SECRET`.
+- `GET /api/health` is used for warm-up and monitoring.
 
----
-
-## Penyebaran
-
-Aplikasi satu ini berisi tampilan sekaligus API. Vercel menjalankan aplikasi; Neon menyimpan database. Tidak ada backend terpisah.
-
-- `DATABASE_URL` memakai connection string Neon.
-- Postgres lokal juga jalan tanpa ubah kode, memakai driver node-postgres.
-- `pnpm db:migrate` dijalankan sekali setiap ada perubahan skema.
-- Penjadwalan harian memanggil `POST /api/jobs/tick` dengan `Authorization: Bearer $JOBS_SECRET`.
-- `GET /api/health` dipakai untuk warm-up dan pemantauan.
-
-Konsol otoritas ada di `/otoritas`, terpisah dari alur warga. Akunnya diatur lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di lingkungan produksi.
-
----
+The authority console lives at `/otoritas`. It is separate from the resident flow. Its account is set by `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the live environment.
 
 ## Tooling
 
-Kode dan bagian dokumentasi disusun dengan bantuan agen coding atas arahan tim. Model yang dipakai: Claude Code dengan model DeepSeek V4.1 Flash. Perannya terbatas pada pekerjaan kode dan draf dokumen; keputusan desain, nada bahasa, dan hasil akhir tetap ditinjau tim.
-
----
-
-## Singkatnya
-
-Aplikasi ini tidak mencoba menggantikan kepercayaan yang sudah ada di komunitas. Ia hanya mencoba menjaga satu hal: orang yang membantu boleh tahu apa yang dibutuhkan, tanpa mengetahui siapa orangnya, kecuali koordinator yang memang dipercaya.
+A coding agent helped the team write the code and documents. The team gave the direction. The team reviewed the design, the language, and the final result.
