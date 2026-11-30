@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { FlowBack } from "@/components/flow-back";
@@ -47,6 +47,7 @@ function monthKey(iso: string): string {
 }
 
 export default function ActivityPage() {
+  const locale = useLocale();
   const t = useTranslations("nav");
   const a = useTranslations("pages.activity");
   const labels = useNeedCardLabels();
@@ -114,7 +115,7 @@ export default function ActivityPage() {
         {!loading && groups.length === 0 ? <p className="flow-empty">{a("empty")}</p> : null}
         {groups.map(([key, items]) => {
           const [year, month] = key.split("-");
-          const title = new Date(Number(year), Number(month) - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+          const title = new Date(Number(year), Number(month) - 1, 1).toLocaleDateString(locale, { month: "long", year: "numeric" });
           return (
             <section key={key} className="activity-month">
               <h2>{title}</h2>
@@ -129,7 +130,7 @@ export default function ActivityPage() {
                         <strong>{entry.kind === "request" ? a("request") : a("help")}</strong>
                         <span>{entry.label}</span>
                       </span>
-                      <span className="activity-date">{new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                      <span className="activity-date">{new Date(entry.date).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span>
                     </Link>
                   </li>
                 ))}

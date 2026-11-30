@@ -52,6 +52,7 @@ const URGENCY_ICON: Record<string, string> = {
 };
 
 function ResidentDashboard() {
+  const tn = useTranslations("nav");
   const t = useTranslations("home");
   const labels = useNeedCardLabels();
   const me = useSWR<MeResponse>("/api/me", fetcher);
@@ -236,11 +237,11 @@ function ResidentDashboard() {
           )}
         </section>
 
-        <Link href="/permintaan-saya" className="dash-shortcut">
+        <Link href="/aktivitas" className="dash-shortcut">
           <DocumentTextIcon aria-hidden="true" className="size-7 shrink-0 text-[#0e702e]" />
           <span className="min-w-0 flex-1">
-            <h3>{t("myRequests")}</h3>
-            <p>{t("myRequestsHint")}</p>
+            <h3>{tn("activity")}</h3>
+            <p>{tn("activityHint")}</p>
           </span>
           <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-[#0e702e]" />
         </Link>
