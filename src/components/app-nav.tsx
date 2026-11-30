@@ -11,9 +11,9 @@ import { isAdminRoute, isFullScreenRoute, isOnRampRoute } from "@/lib/routes";
 
 // One glyph per tab. Phosphor's fill weight marks the active tab, the regular
 // weight marks the rest, so the switch is a paint change only.
-const pair = (Icon: ComponentType<{ size?: number; weight?: "fill" | "regular" }>) => ({
-  solid: <Icon size={22} weight="fill" />,
-  outline: <Icon size={22} weight="regular" />,
+const pair = (Icon: ComponentType<{ size?: number; weight?: "fill" | "bold" }>) => ({
+  solid: <Icon size={23} weight="fill" />,
+  outline: <Icon size={23} weight="bold" />,
 });
 
 const HOME_ICON = pair(House);

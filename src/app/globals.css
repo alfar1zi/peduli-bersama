@@ -1425,7 +1425,7 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: -0.1px;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+  transition: transform 0.12s ease;
 }
 
 .nav-tab:active {
@@ -1458,8 +1458,8 @@ button:disabled { cursor: not-allowed; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
 }
 
 .nav-icon > span {
