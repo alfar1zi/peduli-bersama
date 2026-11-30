@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Baby, Basket, BowlFood, CalendarBlank, Camera, Info, Package, Plus, Trash } from "@phosphor-icons/react";
+import { BabyCarriage, Basket, BowlFood, CalendarBlank, Camera, Info, Package, Plus, Trash } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -145,7 +145,7 @@ export default function OffersPage() {
   function offerIcon(summary: string) {
     const lower = summary.toLocaleLowerCase("id-ID");
     if (lower.includes("sembako") || lower.includes("beras")) return Basket;
-    if (lower.includes("bayi") || lower.includes("susu")) return Baby;
+    if (lower.includes("bayi") || lower.includes("susu")) return BabyCarriage;
     if (lower.includes("masak") || lower.includes("porsi")) return BowlFood;
     return Package;
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Baby, Basket, BowlFood, BowlSteam, CalendarBlank, Check, Drop, House, Info, MapPin, Package, Pepper, Users } from "@phosphor-icons/react";
+import { BabyCarriage, Basket, BowlFood, BowlSteam, CalendarBlank, Check, Drop, House, Info, MapPin, Package, Pepper, Users } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -17,7 +17,7 @@ const FIT_TAGS = [
   { value: "SOFT_FOOD", icon: BowlSteam },
   { value: "NO_SPICY", icon: Pepper },
   { value: "EASY_TO_OPEN", icon: Package },
-  { value: "BABY_FORMULA", icon: Baby },
+  { value: "BABY_FORMULA", icon: BabyCarriage },
   { value: "LACTOSE_FREE", icon: Drop },
   { value: "OTHER", icon: Info },
 ] as const;
@@ -25,7 +25,7 @@ const FIT_TAGS = [
 const CATEGORY_OPTIONS = [
   { value: "STAPLE_FOOD", icon: Basket },
   { value: "COOKED_MEAL", icon: BowlFood },
-  { value: "BABY_OR_SPECIAL_FOOD", icon: Baby },
+  { value: "BABY_OR_SPECIAL_FOOD", icon: BabyCarriage },
 ] as const;
 
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5] as const;
