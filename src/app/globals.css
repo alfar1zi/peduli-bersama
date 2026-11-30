@@ -1014,9 +1014,7 @@ body:has(main.ramp) {
   }
 
   .dash-card-ask {
-    background:
-      radial-gradient(circle at 1px 1px, rgb(16 88 38 / 0.12) 1px, transparent 0) 0 0 / 6px 6px,
-      linear-gradient(160deg, #e6f6ea 0%, #f2fbf4 100%);
+    background: linear-gradient(160deg, #e6f6ea 0%, #f2fbf4 100%);
   }
 
   .dash-card-ask::after {
@@ -1024,9 +1022,7 @@ body:has(main.ramp) {
   }
 
   .dash-card-offer {
-    background:
-      radial-gradient(circle at 1px 1px, rgb(124 72 12 / 0.11) 1px, transparent 0) 0 0 / 6px 6px,
-      linear-gradient(160deg, #fdf2d6 0%, #fef8e8 100%);
+    background: linear-gradient(160deg, #fdf2d6 0%, #fef8e8 100%);
   }
 
   .dash-card-offer::after {
@@ -2413,7 +2409,7 @@ body:has(main.ramp) {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 46px;
   border: 1px solid #dce4df;
   border-radius: 10px;
   background: #fff;
@@ -2450,15 +2446,15 @@ body:has(main.ramp) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  min-height: 44px;
-  padding: 4px;
+  min-height: 50px;
+  padding: 3px;
   border-radius: 12px;
   background: #eff2f0;
 }
 
 .form-segment-option {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -2694,7 +2690,7 @@ body:has(main.ramp) {
 }
 
 .offer-tab {
-  height: 40px;
+  height: 44px;
   border: 1px solid #e3ebe5;
   border-radius: 10px;
   background: #fff;
@@ -2824,7 +2820,7 @@ body:has(main.ramp) {
 
 .offer-action {
   display: inline-flex;
-  height: 36px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -3160,9 +3156,7 @@ body:has(main.ramp) {
   padding: 14px 12px 12px;
   border: 1px solid #e4eae6;
   border-radius: 18px;
-  background:
-    radial-gradient(circle at 1px 1px, rgb(15 60 30 / 0.09) 1px, transparent 0) 0 0 / 6px 6px,
-    linear-gradient(158deg, #ffffff 0%, #f4f8f5 100%);
+  background: linear-gradient(158deg, #ffffff 0%, #f4f8f5 100%);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 3px 0 rgb(20 60 30 / 0.1), 0 7px 16px rgb(9 58 26 / 0.1);
   transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -4231,4 +4225,14 @@ body:has(main.authority-page) { padding-bottom: 0; }
   background: #fff;
   color: var(--color-primary);
   box-shadow: 0 1px 3px rgb(15 45 25 / 0.14);
+}
+
+/* Press feedback fires on pointer-down, not on release. */
+.offer-tab:active,
+.form-segment-option:active {
+  transform: scale(0.975);
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-tab:active,
+  .form-segment-option:active { transform: none; }
 }
