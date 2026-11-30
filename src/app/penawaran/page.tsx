@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Baby, Basket, BowlFood, CalendarBlank, Info, Package, Plus, Trash } from "@phosphor-icons/react";
+import { Baby, Basket, BowlFood, CalendarBlank, Camera, Info, Package, Plus, Trash } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -203,12 +203,12 @@ export default function OffersPage() {
               <li key={offer.id} className="offer-card">
                 <div className="offer-card-top">
                   <div className="offer-thumb">
+                    {(() => { const Icon = offerIcon(offer.summary); return <Icon size={38} weight="duotone" className="offer-thumb-icon" aria-hidden="true" />; })()}
                     {offer.hasPhoto ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/offers/${offer.id}/photo`} alt="" />
-                    ) : (
-                      (() => { const Icon = offerIcon(offer.summary); return <Icon size={38} weight="duotone" className="offer-thumb-icon" aria-hidden="true" />; })()
-                    )}
+                      <span className="offer-thumb-photo" aria-hidden="true">
+                        <Camera size={11} weight="fill" />
+                      </span>
+                    ) : null}
                   </div>
                   <div className="offer-info">
                     <div className="offer-title-row">
